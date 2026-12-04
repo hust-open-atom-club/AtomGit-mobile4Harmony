@@ -5,8 +5,13 @@ import { OffsetPageRequest, Page } from '../main/ets/common/Pager';
 import { WorkflowRunDto } from '../main/ets/model/Dtos';
 import { RepoEntry, RepoSummary } from '../main/ets/model/Entities';
 import { toCheckRun } from '../main/ets/model/Mappers';
-import { buildRequestOptions, defaultConfig, isRedirectBlockedError, toTransportApiError }
-  from '../main/ets/network/HttpClient';
+import {
+  buildRequestOptions,
+  defaultConfig,
+  isRedirectBlockedError,
+  shouldInvalidateSession,
+  toTransportApiError
+} from '../main/ets/network/HttpClient';
 import { HttpMethod } from '../main/ets/network/NetworkPolicy';
 import { RequestSpec, buildHeaders, isAuthenticatedRequest } from '../main/ets/network/RequestSpec';
 import { AccountGuard } from '../main/ets/security/TokenEnvelope';
@@ -65,6 +70,12 @@ class GuardAwareCleaner implements CacheCleaner {
 function makeSession(repo: FakeRepository, cred: FakeCredentialStore,
   cache: CacheCleaner, guard: AccountGuard): SessionStore {
   return new SessionStore(repo, cred, cache, new FakeSettingsCleaner(), guard);
+}
+
+function settle(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    setTimeout(() => resolve(), 10);
+  });
 }
 
 export default function regressionTest() {
@@ -226,6 +237,80 @@ export default function regressionTest() {
       expect(isRedirectBlockedError(new BlockedError())).assertTrue();
       expect(isRedirectBlockedError(new OtherError())).assertFalse();
       expect(isRedirectBlockedError(new ApiError(ApiErrorKind.Network, 0, 0, 'x', '', ''))).assertFalse();
+    });
+  });
+
+  describe('UnauthorizedSession', () => {
+    const RELOGIN_MESSAGE = '登录已失效，请重新登录';
+
+    it('invalidation_clears_credentials_and_returns_to_login', 0, () => {
+      const repo = new FakeRepository();
+      const cred = new FakeCredentialStore();
+      cred.value = 'token-1';
+      const guard = new AccountGuard();
+      const cache = new GuardAwareCleaner(guard);
+      const session = makeSession(repo, cred, cache, guard);
+      return session.login('token-1').then(() => {
+        expect(session.repos.length > 0).assertTrue();
+        return session.invalidateSession('/user/repos');
+      }).then(() => {
+        expect(session.loggedIn).assertFalse();
+        expect(session.user === undefined).assertTrue();
+        expect(session.repos.length).assertEqual(0);
+        expect(guard.isLoggedIn()).assertFalse();
+        expect(cred.value === undefined).assertTrue();
+        expect(cred.removedCount).assertEqual(1);
+        expect(cache.cleared).assertEqual(1);
+        expect(cache.seenLoggedIn).assertTrue();
+        expect(session.state).assertEqual(LoadState.Idle);
+        expect(session.needReLogin).assertTrue();
+        expect(session.errorMessage).assertEqual(RELOGIN_MESSAGE);
+      });
+    });
+
+    it('concurrent_401s_invalidate_the_session_exactly_once', 0, () => {
+      const cred = new FakeCredentialStore();
+      cred.value = 'token-1';
+      const guard = new AccountGuard();
+      const cache = new FakeCacheCleaner();
+      const session = makeSession(new FakeRepository(), cred, cache, guard);
+      return session.login('token-1').then(() => {
+        session.onUnauthorized('/user/repos');
+        session.onUnauthorized('/user');
+        return settle();
+      }).then(() => {
+        expect(session.loggedIn).assertFalse();
+        expect(cred.removedCount).assertEqual(1);
+        expect(cache.cleared).assertEqual(1);
+        session.onUnauthorized('/user/orgs');
+        return settle();
+      }).then(() => {
+        expect(cred.removedCount).assertEqual(1);
+        expect(cache.cleared).assertEqual(1);
+        expect(session.needReLogin).assertTrue();
+        expect(session.errorMessage).assertEqual(RELOGIN_MESSAGE);
+        expect(guard.isLoggedIn()).assertFalse();
+      });
+    });
+
+    it('invalidation_is_a_no_op_when_not_logged_in', 0, () => {
+      const cred = new FakeCredentialStore();
+      cred.value = 'token-1';
+      const cache = new FakeCacheCleaner();
+      const session = makeSession(new FakeRepository(), cred, cache, new AccountGuard());
+      return session.invalidateSession('/user').then(() => {
+        expect(cred.removedCount).assertEqual(0);
+        expect(cache.cleared).assertEqual(0);
+        expect(session.loggedIn).assertFalse();
+        expect(session.needReLogin).assertFalse();
+      });
+    });
+
+    it('only_authenticated_401_responses_invalidate_the_session', 0, () => {
+      expect(shouldInvalidateSession(true, ApiErrorKind.Unauthorized)).assertTrue();
+      expect(shouldInvalidateSession(false, ApiErrorKind.Unauthorized)).assertFalse();
+      expect(shouldInvalidateSession(true, ApiErrorKind.Forbidden)).assertFalse();
+      expect(shouldInvalidateSession(true, ApiErrorKind.ServerError)).assertFalse();
     });
   });
 }

@@ -1,7 +1,8 @@
 import { ApiError, ApiErrorKind } from '../common/ApiError';
 import { OffsetPageRequest } from '../common/Pager';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { TokenSource } from '../network/HttpClient';
+import { BusinessError } from '@kit.BasicServicesKit';
+import { TokenSource, UnauthorizedListener } from '../network/HttpClient';
 import { SessionReadRepository } from '../repository/Ports';
 import { AccountGuard } from '../security/TokenEnvelope';
 import { CredentialStore } from '../security/CredentialStore';
@@ -29,7 +30,7 @@ class SessionTokenSource implements TokenSource {
 }
 
 @ObservedV2
-export class SessionStore {
+export class SessionStore implements UnauthorizedListener {
   @Trace state: LoadState = LoadState.Idle;
   @Trace user: CurrentUser | undefined = undefined;
   // @Trace 镜像；isLoggedIn() 非响应式，视图层须读此字段
@@ -45,6 +46,7 @@ export class SessionStore {
   private token: string = '';
   private reposRequest: OffsetPageRequest = new OffsetPageRequest();
   private loadingRepos: boolean = false;
+  private invalidating: boolean = false;
 
   private readonly dataSource: SessionReadRepository;
   private readonly cipher: CredentialStore;
@@ -201,6 +203,34 @@ export class SessionStore {
     await this.cache.clearCurrentAccount();
     await this.settings.clear();
     await this.cipher.remove();
+    this.resetSessionState(false);
+  }
+
+  onUnauthorized(endpoint: string): void {
+    this.invalidateSession(endpoint).catch((err: BusinessError) => {
+      hilog.error(0x0000, 'AtomGit', 'session invalidation failed: %{public}s', err.message);
+    });
+  }
+
+  async invalidateSession(endpoint: string): Promise<void> {
+    if (!this.loggedIn || this.invalidating) {
+      return;
+    }
+    this.invalidating = true;
+    hilog.warn(0x0000, 'AtomGit', 'session invalidated by 401: %{public}s', endpoint);
+    try {
+      await this.cache.clearCurrentAccount();
+      await this.settings.clear();
+      await this.cipher.remove();
+    } catch (err) {
+      hilog.error(0x0000, 'AtomGit', 'session invalidation cleanup failed: %{public}s',
+        err instanceof Error ? err.message : String(err));
+    }
+    this.resetSessionState(true);
+    this.invalidating = false;
+  }
+
+  private resetSessionState(relogin: boolean): void {
     this.guard.clear();
     this.token = '';
     this.user = undefined;
@@ -210,10 +240,14 @@ export class SessionStore {
     this.namespaces = [];
     this.reposRequest = new OffsetPageRequest();
     this.hasMoreRepos = true;
-    this.errorMessage = '';
-    this.needReLogin = false;
+    this.errorMessage = relogin ? reloginMessage() : '';
+    this.needReLogin = relogin;
     this.state = LoadState.Idle;
   }
+}
+
+function reloginMessage(): string {
+  return new ApiError(ApiErrorKind.Unauthorized, 401, 0, '', '', '').toUserMessage();
 }
 
 function toUserMessage(err: Object): string {

@@ -103,6 +103,14 @@ export function isRedirectBlockedError(err: Object): boolean {
   return isRedirectBlockedCode(be.code);
 }
 
+export interface UnauthorizedListener {
+  onUnauthorized(endpoint: string): void;
+}
+
+export function shouldInvalidateSession(authenticated: boolean, kind: ApiErrorKind): boolean {
+  return authenticated && kind === ApiErrorKind.Unauthorized;
+}
+
 export function buildRequestOptions(method: HttpMethod, body: string | undefined,
   headers: Record<string, string>, config: HttpConfig,
   authenticated: boolean): http.HttpRequestOptions {
@@ -127,6 +135,7 @@ export function buildRequestOptions(method: HttpMethod, body: string | undefined
 export class HttpClient implements HttpPort {
   private readonly config: HttpConfig;
   private tokenSource: TokenSource | undefined;
+  private unauthorizedListener: UnauthorizedListener | undefined;
 
   constructor(config: HttpConfig) {
     this.config = config;
@@ -134,6 +143,23 @@ export class HttpClient implements HttpPort {
 
   setTokenSource(src: TokenSource | undefined): void {
     this.tokenSource = src;
+  }
+
+  setUnauthorizedListener(listener: UnauthorizedListener | undefined): void {
+    this.unauthorizedListener = listener;
+  }
+
+  private notifyUnauthorized(endpoint: string): void {
+    const listener = this.unauthorizedListener;
+    if (listener === undefined) {
+      return;
+    }
+    try {
+      listener.onUnauthorized(endpoint);
+    } catch (err) {
+      hilog.error(DOMAIN, 'AtomGit', 'unauthorized listener failed: %{public}s',
+        err instanceof Error ? err.message : String(err));
+    }
   }
 
   async request(spec: RequestSpec, cancel?: CancellationSignal): Promise<HttpResult> {
@@ -196,6 +222,9 @@ export class HttpClient implements HttpPort {
         // Retry-After 存进 error.message 供重试使用
         const retryAfter = readHeader(resp.header, 'retry-after');
         const err = buildApiError(status, bodyText, redactUrl(url));
+        if (shouldInvalidateSession(headers['Authorization'] !== undefined, err.kind)) {
+          this.notifyUnauthorized(redactUrl(url));
+        }
         throw new ApiError(err.kind, err.status, err.errorCode, retryAfter ?? err.message,
           err.traceId, err.endpoint);
       }

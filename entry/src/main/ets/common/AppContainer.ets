@@ -78,6 +78,7 @@ export class AppContainer {
         this.publishCollaborationRefresh(RefreshDomain.PullRequest, ref);
       });
     this.http.setTokenSource(this.session.tokenSource());
+    this.http.setUnauthorizedListener(this.session);
     this.settings.open(ctx);
     this.cache.open(ctx);
     this.subscribeTodoRefresh();

@@ -80,6 +80,14 @@ struct Index {
     await this.readContainer();
   }
 
+  @Monitor('session.loggedIn')
+  onSessionLoggedInChanged(): void {
+    const s: SessionStore | undefined = this.session;
+    if (s !== undefined && !s.loggedIn) {
+      this.pathStack.clear();
+    }
+  }
+
   private initMaterial(): void {
     try {
       const types: hdsMaterial.MaterialType[] = hdsMaterial.getSystemMaterialTypes();
