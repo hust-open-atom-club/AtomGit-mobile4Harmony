@@ -4,6 +4,7 @@ const SENSITIVE_HEADERS: string[] = [
   'access_token',
   'accesstoken',
   'token',
+  'x-auth-token',
   'cookie',
   'set-cookie'
 ];

@@ -61,7 +61,11 @@ export function buildHeaders(spec: RequestSpec, token: string | undefined): Reco
     headers['Content-Type'] = 'application/json';
   }
   if (isAuthenticatedRequest(spec, token) && token !== undefined) {
-    headers['Authorization'] = 'Bearer ' + token;
+    if (spec.useV8) {
+      headers['x-auth-token'] = token;
+    } else {
+      headers['Authorization'] = 'Bearer ' + token;
+    }
   }
   return headers;
 }

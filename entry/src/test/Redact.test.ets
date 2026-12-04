@@ -45,9 +45,11 @@ export default function redactTest() {
       headers['Authorization'] = 'Bearer secret-token-value-1234';
       headers['Accept'] = 'application/json';
       headers['access_token'] = 'query-token-abcdef';
+      headers['x-auth-token'] = 'v8-token-value-5678';
       const out = redactHeaders(headers);
       expect(out['Authorization'].indexOf('secret-token-value')).assertEqual(-1);
       expect(out['access_token'].indexOf('query-token')).assertEqual(-1);
+      expect(out['x-auth-token'].indexOf('v8-token-value')).assertEqual(-1);
       expect(out['Accept']).assertEqual('application/json');
       expect(headers['Authorization']).assertEqual('Bearer secret-token-value-1234');
     });

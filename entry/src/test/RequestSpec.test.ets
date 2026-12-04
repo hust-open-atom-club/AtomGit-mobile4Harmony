@@ -54,6 +54,17 @@ export default function requestSpecTest() {
       expect(h['Accept']).assertEqual('application/json');
     });
 
+it('uses_x_auth_token_on_v8_actions', 0, () => {
+      const v8 = new RequestSpec(HttpMethod.GET, '/repos/o/r/actions/runs', [], true, true);
+      const h8 = buildHeaders(v8, 'TOKEN123');
+      expect(h8['x-auth-token']).assertEqual('TOKEN123');
+      expect(h8['Authorization'] === undefined).assertTrue();
+      const v5 = new RequestSpec(HttpMethod.GET, '/user', [], false, true);
+      const h5 = buildHeaders(v5, 'TOKEN123');
+      expect(h5['Authorization']).assertEqual('Bearer TOKEN123');
+      expect(h5['x-auth-token'] === undefined).assertTrue();
+    });
+
     it('never_puts_token_in_query_string', 0, () => {
       const url = buildUrl(new RequestSpec(HttpMethod.GET, '/user', [], false, true));
       expect(url.toLowerCase().indexOf('token')).assertEqual(-1);

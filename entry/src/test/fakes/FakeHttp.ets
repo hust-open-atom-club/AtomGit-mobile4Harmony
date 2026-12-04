@@ -1,7 +1,7 @@
 import { ApiError } from '../../main/ets/common/ApiError';
 import { HttpResult } from '../../main/ets/network/HttpClient';
 import { HttpPort } from '../../main/ets/network/HttpPort';
-import { RequestSpec, buildUrl } from '../../main/ets/network/RequestSpec';
+import { RequestSpec, buildHeaders, buildUrl } from '../../main/ets/network/RequestSpec';
 
 // 键为「方法+路径」或路径
 export class FakeHttp implements HttpPort {
@@ -27,9 +27,10 @@ export class FakeHttp implements HttpPort {
     // 只记录 path 部分，避免 query 影响匹配
     const path = url.substring(url.indexOf('/api/')).split('?')[0];
     this.lastHeaders = new Map();
-    if (this.token !== undefined) {
-      this.lastHeaders.set('Authorization', 'Bearer ' + this.token);
-    }
+    const generated = buildHeaders(spec, this.token);
+    Object.keys(generated).forEach((key: string) => {
+      this.lastHeaders.set(key, generated[key]);
+    });
     const err = this.errors.get(path);
     if (err !== undefined) {
       throw err;

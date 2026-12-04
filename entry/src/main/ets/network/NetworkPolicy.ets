@@ -165,7 +165,8 @@ export function shouldRetry(ctx: RetryContext): boolean {
 }
 
 export const TRUSTED_HOSTS: string[] = [
-  'api.atomgit.com'
+  'api.atomgit.com',
+  'atomgit.com'
 ];
 
 export const REDIRECT_BLOCKED_CODE: number = 2300047;
