@@ -1,0 +1,340 @@
+{
+  "string": [
+    {
+      "name": "common_retry",
+      "value": "重试"
+    },
+    {
+      "name": "common_load_more",
+      "value": "加载更多"
+    },
+    {
+      "name": "common_loading_more",
+      "value": "正在加载更多"
+    },
+    {
+      "name": "common_empty",
+      "value": "暂无内容"
+    },
+    {
+      "name": "common_loading",
+      "value": "加载中..."
+    },
+    {
+      "name": "kind_issue",
+      "value": "议题"
+    },
+    {
+      "name": "kind_pull_request",
+      "value": "合并请求"
+    },
+    {
+      "name": "kind_commit",
+      "value": "提交"
+    },
+    {
+      "name": "kind_comment",
+      "value": "评论"
+    },
+    {
+      "name": "kind_update",
+      "value": "更新"
+    },
+    {
+      "name": "month_jan",
+      "value": "1月"
+    },
+    {
+      "name": "month_feb",
+      "value": "2月"
+    },
+    {
+      "name": "month_mar",
+      "value": "3月"
+    },
+    {
+      "name": "month_apr",
+      "value": "4月"
+    },
+    {
+      "name": "month_may",
+      "value": "5月"
+    },
+    {
+      "name": "month_jun",
+      "value": "6月"
+    },
+    {
+      "name": "month_jul",
+      "value": "7月"
+    },
+    {
+      "name": "month_aug",
+      "value": "8月"
+    },
+    {
+      "name": "month_sep",
+      "value": "9月"
+    },
+    {
+      "name": "month_oct",
+      "value": "10月"
+    },
+    {
+      "name": "month_nov",
+      "value": "11月"
+    },
+    {
+      "name": "month_dec",
+      "value": "12月"
+    },
+    {
+      "name": "activity_title",
+      "value": "动态"
+    },
+    {
+      "name": "activity_segment_mine",
+      "value": "我的"
+    },
+    {
+      "name": "activity_segment_projects",
+      "value": "项目"
+    },
+    {
+      "name": "activity_updated",
+      "value": "更新于 %1$s"
+    },
+    {
+      "name": "activity_recent_events",
+      "value": "最近动态"
+    },
+    {
+      "name": "activity_selected_project_only",
+      "value": "仅显示所选项目"
+    },
+    {
+      "name": "activity_loading",
+      "value": "正在加载动态"
+    },
+    {
+      "name": "activity_no_projects",
+      "value": "没有可访问的项目"
+    },
+    {
+      "name": "activity_empty_personal",
+      "value": "该账号暂无最近动态"
+    },
+    {
+      "name": "activity_empty_project",
+      "value": "该项目暂无最近动态"
+    },
+    {
+      "name": "activity_all_caught_up",
+      "value": "已查看全部动态"
+    },
+    {
+      "name": "activity_day_unknown",
+      "value": "日期未知"
+    },
+    {
+      "name": "activity_day_today",
+      "value": "今天"
+    },
+    {
+      "name": "activity_day_yesterday",
+      "value": "昨天"
+    },
+    {
+      "name": "activity_day_date_jan",
+      "value": "%2$d年1月%1$d日"
+    },
+    {
+      "name": "activity_day_date_feb",
+      "value": "%2$d年2月%1$d日"
+    },
+    {
+      "name": "activity_day_date_mar",
+      "value": "%2$d年3月%1$d日"
+    },
+    {
+      "name": "activity_day_date_apr",
+      "value": "%2$d年4月%1$d日"
+    },
+    {
+      "name": "activity_day_date_may",
+      "value": "%2$d年5月%1$d日"
+    },
+    {
+      "name": "activity_day_date_jun",
+      "value": "%2$d年6月%1$d日"
+    },
+    {
+      "name": "activity_day_date_jul",
+      "value": "%2$d年7月%1$d日"
+    },
+    {
+      "name": "activity_day_date_aug",
+      "value": "%2$d年8月%1$d日"
+    },
+    {
+      "name": "activity_day_date_sep",
+      "value": "%2$d年9月%1$d日"
+    },
+    {
+      "name": "activity_day_date_oct",
+      "value": "%2$d年10月%1$d日"
+    },
+    {
+      "name": "activity_day_date_nov",
+      "value": "%2$d年11月%1$d日"
+    },
+    {
+      "name": "activity_day_date_dec",
+      "value": "%2$d年12月%1$d日"
+    },
+    {
+      "name": "activity_action_opened_issue",
+      "value": "创建了议题"
+    },
+    {
+      "name": "activity_action_opened_pull_request",
+      "value": "创建了合并请求"
+    },
+    {
+      "name": "activity_action_opened_item",
+      "value": "创建了一项内容"
+    },
+    {
+      "name": "activity_action_commented",
+      "value": "评论了"
+    },
+    {
+      "name": "activity_action_pushed",
+      "value": "推送到"
+    },
+    {
+      "name": "activity_action_merged_pull_request",
+      "value": "合并了合并请求"
+    },
+    {
+      "name": "activity_action_closed",
+      "value": "关闭了一项内容"
+    },
+    {
+      "name": "activity_action_reopened",
+      "value": "重新打开了一项内容"
+    },
+    {
+      "name": "activity_action_approved",
+      "value": "批准了合并请求"
+    },
+    {
+      "name": "activity_action_assigned",
+      "value": "分配了一项内容"
+    },
+    {
+      "name": "activity_action_updated",
+      "value": "更新了"
+    },
+    {
+      "name": "todo_title",
+      "value": "待办"
+    },
+    {
+      "name": "todo_segment_pending",
+      "value": "待处理"
+    },
+    {
+      "name": "todo_segment_created",
+      "value": "我创建的"
+    },
+    {
+      "name": "todo_scope_assigned_issues",
+      "value": "分配给我的议题"
+    },
+    {
+      "name": "todo_scope_assigned_pull_requests",
+      "value": "分配给我的合并请求"
+    },
+    {
+      "name": "todo_scope_needs_approval_pull_requests",
+      "value": "等待我审批的合并请求"
+    },
+    {
+      "name": "todo_scope_needs_review_pull_requests",
+      "value": "等待我评审的合并请求"
+    },
+    {
+      "name": "todo_scope_created_issues",
+      "value": "我创建的议题"
+    },
+    {
+      "name": "todo_scope_created_pull_requests",
+      "value": "我创建的合并请求"
+    },
+    {
+      "name": "todo_empty_assigned_issues",
+      "value": "没有分配给你的待处理议题"
+    },
+    {
+      "name": "todo_empty_assigned_pull_requests",
+      "value": "没有分配给你的待处理合并请求"
+    },
+    {
+      "name": "todo_empty_needs_approval_pull_requests",
+      "value": "没有等待你审批的合并请求"
+    },
+    {
+      "name": "todo_empty_needs_review_pull_requests",
+      "value": "没有等待你评审的合并请求"
+    },
+    {
+      "name": "todo_empty_created_issues",
+      "value": "你没有待处理的议题"
+    },
+    {
+      "name": "todo_empty_created_pull_requests",
+      "value": "你没有待处理的合并请求"
+    },
+    {
+      "name": "todo_scope_loading",
+      "value": "正在加载内容"
+    },
+    {
+      "name": "todo_end_of_items",
+      "value": "已加载全部内容"
+    },
+    {
+      "name": "todo_failed_source",
+      "value": "有 %1$d 个来源加载失败"
+    },
+    {
+      "name": "todo_failed_sources",
+      "value": "有 %1$d 个来源加载失败"
+    },
+    {
+      "name": "todo_counts_note",
+      "value": "计数仅包含本机已加载的内容。"
+    },
+    {
+      "name": "todo_count_loading",
+      "value": "加载中"
+    },
+    {
+      "name": "todo_count_unavailable",
+      "value": "不可用"
+    },
+    {
+      "name": "todo_count_loaded",
+      "value": "已加载 %1$d 项"
+    },
+    {
+      "name": "todo_update_time_unavailable",
+      "value": "更新时间不可用"
+    },
+    {
+      "name": "todo_updated_at",
+      "value": "%3$d年%1$s%2$d日 %4$s:%5$s"
+    }
+  ]
+}

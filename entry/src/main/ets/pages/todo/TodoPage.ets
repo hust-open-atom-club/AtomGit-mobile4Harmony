@@ -1,3 +1,5 @@
+import { common } from '@kit.AbilityKit';
+
 import { DisplayMetrics } from '../../common/DisplayMetrics';
 import { EmptySessionStore } from '../../viewmodel/EmptySessionStore';
 import { EmptyTodoStore, TodoCategory, TodoScope, TodoStore, scopesForCategory }
@@ -9,6 +11,7 @@ import { AppTopBar, AppTopBarAction } from '../../components/AppTopBar';
 import { TAB_BAR_CONTENT_INSET } from '../../components/NavigationMetrics';
 import { EmptyView, ErrorView } from '../../components/StatusViews';
 import { GlassCard } from '../../components/GlassCard';
+import { monthName } from '../../model/ActivityDisplay';
 
 @ComponentV2
 export struct TodoPage {
@@ -38,8 +41,11 @@ export struct TodoPage {
     this.category = index === 0 ? TodoCategory.Pending : TodoCategory.Created;
   }
 
-  private segmentLabels(): string[] {
-    const labels: string[] = ['To handle', 'Created by me'];
+  private segmentLabels(): ResourceStr[] {
+    const labels: ResourceStr[] = [
+      this.categoryLabel(TodoCategory.Pending),
+      this.categoryLabel(TodoCategory.Created)
+    ];
     return labels;
   }
 
@@ -77,42 +83,54 @@ export struct TodoPage {
     }
   }
 
-  private categoryLabel(category: TodoCategory): string {
-    return category === TodoCategory.Pending ? 'To handle' : 'Created by me';
+  private categoryLabel(category: TodoCategory): ResourceStr {
+    return category === TodoCategory.Pending
+      ? $r('app.string.todo_segment_pending') : $r('app.string.todo_segment_created');
   }
 
-  private scopeLabel(scope: TodoScope): string {
+  private scopeLabel(scope: TodoScope): ResourceStr {
     switch (scope) {
       case TodoScope.AssignedIssues:
-        return 'Issues assigned to me';
+        return $r('app.string.todo_scope_assigned_issues');
       case TodoScope.AssignedPullRequests:
-        return 'Pull requests assigned to me';
+        return $r('app.string.todo_scope_assigned_pull_requests');
       case TodoScope.NeedsApprovalPullRequests:
-        return 'Pull requests awaiting my approval';
+        return $r('app.string.todo_scope_needs_approval_pull_requests');
       case TodoScope.NeedsReviewPullRequests:
-        return 'Pull requests awaiting my review';
+        return $r('app.string.todo_scope_needs_review_pull_requests');
       case TodoScope.CreatedIssues:
-        return 'Issues I created';
+        return $r('app.string.todo_scope_created_issues');
       default:
-        return 'Pull requests I created';
+        return $r('app.string.todo_scope_created_pull_requests');
     }
   }
 
-  private emptyText(scope: TodoScope): string {
+  private emptyText(scope: TodoScope): ResourceStr {
     switch (scope) {
       case TodoScope.AssignedIssues:
-        return 'No open issues are assigned to you';
+        return $r('app.string.todo_empty_assigned_issues');
       case TodoScope.AssignedPullRequests:
-        return 'No open pull requests are assigned to you';
+        return $r('app.string.todo_empty_assigned_pull_requests');
       case TodoScope.NeedsApprovalPullRequests:
-        return 'No pull requests are awaiting your approval';
+        return $r('app.string.todo_empty_needs_approval_pull_requests');
       case TodoScope.NeedsReviewPullRequests:
-        return 'No pull requests are awaiting your review';
+        return $r('app.string.todo_empty_needs_review_pull_requests');
       case TodoScope.CreatedIssues:
-        return 'You have no open issues';
+        return $r('app.string.todo_empty_created_issues');
       default:
-        return 'You have no open pull requests';
+        return $r('app.string.todo_empty_created_pull_requests');
     }
+  }
+
+  private scopeCountText(scope: TodoScope): ResourceStr {
+    const state = this.store.stateFor(scope);
+    if (state.loading && state.items.length === 0) {
+      return $r('app.string.todo_count_loading');
+    }
+    if (state.errorMessage.length > 0 && state.items.length === 0) {
+      return $r('app.string.todo_count_unavailable');
+    }
+    return $r('app.string.todo_count_loaded', state.items.length);
   }
 
   private scopeSymbol(scope: TodoScope): Resource {
@@ -122,8 +140,9 @@ export struct TodoPage {
     return $r('sys.symbol.checkmark_square');
   }
 
-  private itemType(item: WorkItem): string {
-    return item.kind === RepositoryItemKind.Issue ? 'Issue' : 'Pull request';
+  private itemType(item: WorkItem): ResourceStr {
+    return item.kind === RepositoryItemKind.Issue
+      ? $r('app.string.kind_issue') : $r('app.string.kind_pull_request');
   }
 
   private itemSymbol(item: WorkItem): Resource {
@@ -131,21 +150,30 @@ export struct TodoPage {
       ? $r('sys.symbol.doc_text') : $r('sys.symbol.checkmark_square');
   }
 
-  private updatedText(value: string): string {
+  private updatedText(value: string): ResourceStr {
     if (value.length === 0) {
-      return 'Update time unavailable';
+      return $r('app.string.todo_update_time_unavailable');
     }
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) {
-      return 'Update time unavailable';
+      return $r('app.string.todo_update_time_unavailable');
     }
-    const names: string[] = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-    return names[date.getMonth()] + ' ' + date.getDate().toString() + ', '
-      + date.getFullYear().toString() + ' ' + this.pad(date.getHours()) + ':'
-      + this.pad(date.getMinutes());
+    const month: string = this.string(monthName(date.getMonth()));
+    return $r('app.string.todo_updated_at', month, date.getDate(), date.getFullYear(),
+      this.pad(date.getHours()), this.pad(date.getMinutes()));
+  }
+
+  private string(resource: Resource): string {
+    const context: common.UIAbilityContext | undefined =
+      this.getUIContext().getHostContext() as common.UIAbilityContext | undefined;
+    if (context === undefined) {
+      return '';
+    }
+    try {
+      return context.resourceManager.getStringSync(resource.id);
+    } catch (error) {
+      return '';
+    }
   }
 
   private pad(value: number): string {
@@ -154,7 +182,7 @@ export struct TodoPage {
 
   @Builder
   retryButton(scope: TodoScope): void {
-    Button('Retry')
+    Button($r('app.string.common_retry'))
       .fontSize(FontSize.caption)
       .height(32)
       .backgroundColor($r('app.color.ag_accent_soft'))
@@ -241,7 +269,7 @@ export struct TodoPage {
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ag_text_primary'))
             .layoutWeight(1)
-          Text(this.store.scopeCountText(scope))
+          Text(this.scopeCountText(scope))
             .fontSize(10)
             .fontColor($r('app.color.ag_text_tertiary'))
         }
@@ -254,7 +282,7 @@ export struct TodoPage {
               .width(20)
               .height(20)
               .color($r('app.color.ag_accent'))
-            Text('Loading ' + this.scopeLabel(scope).toLowerCase())
+            Text($r('app.string.todo_scope_loading'))
               .fontSize(FontSize.caption)
               .fontColor($r('app.color.ag_text_secondary'))
           }
@@ -307,7 +335,7 @@ export struct TodoPage {
                 .width(18)
                 .height(18)
                 .color($r('app.color.ag_accent'))
-              Text('Loading more')
+              Text($r('app.string.common_loading_more'))
                 .fontSize(FontSize.caption)
                 .fontColor($r('app.color.ag_text_tertiary'))
             }
@@ -315,7 +343,7 @@ export struct TodoPage {
             .justifyContent(FlexAlign.Center)
             .padding({ top: Dimens.sm, bottom: Dimens.sm })
           } else if (this.store.stateFor(scope).hasMore) {
-            Button('Load more')
+            Button($r('app.string.common_load_more'))
               .fontSize(FontSize.caption)
               .height(32)
               .backgroundColor($r('app.color.ag_accent_soft'))
@@ -325,7 +353,7 @@ export struct TodoPage {
               })
               .id('todo_load_more_' + scope)
           } else {
-            Text('End of loaded items')
+            Text($r('app.string.todo_end_of_items'))
               .fontSize(10)
               .fontColor($r('app.color.ag_text_tertiary'))
               .padding({ top: Dimens.xs, bottom: Dimens.xs })
@@ -344,9 +372,9 @@ export struct TodoPage {
         SymbolGlyph($r('sys.symbol.exclamationmark_circle'))
           .fontSize(16)
           .fontColor([$r('app.color.ag_warning')])
-        Text(this.store.failedScopeCount(this.category).toString()
-          + (this.store.failedScopeCount(this.category) === 1
-            ? ' source could not be loaded' : ' sources could not be loaded'))
+        Text(this.store.failedScopeCount(this.category) === 1
+          ? $r('app.string.todo_failed_source', this.store.failedScopeCount(this.category))
+          : $r('app.string.todo_failed_sources', this.store.failedScopeCount(this.category)))
           .fontSize(FontSize.caption)
           .fontColor($r('app.color.ag_text_secondary'))
           .layoutWeight(1)
@@ -382,7 +410,7 @@ export struct TodoPage {
         }, (scope: TodoScope) => scope)
 
         ListItem() {
-          Text('Counts show only items loaded on this device.')
+          Text($r('app.string.todo_counts_note'))
             .fontSize(10)
             .fontColor($r('app.color.ag_text_tertiary'))
             .width('100%')
@@ -411,7 +439,7 @@ export struct TodoPage {
       .id('todo_list')
 
       AppTopBar({
-        title: '待办',
+        title: $r('app.string.todo_title'),
         subtitle: this.session.user === undefined ? '' : '@' + this.session.user.login,
         actions: this.topBarActions(),
         segments: this.segmentLabels(),

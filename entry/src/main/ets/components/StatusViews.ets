@@ -21,7 +21,7 @@ const STATUS_APPEAR: TransitionEffect =
 
 @ComponentV2
 export struct LoadingView {
-  @Param text: string = '加载中…';
+  @Param text: ResourceStr = $r('app.string.common_loading');
 
   build() {
     Text(this.text)
@@ -35,7 +35,7 @@ export struct LoadingView {
 
 @ComponentV2
 export struct EmptyView {
-  @Param text: string = '暂无内容';
+  @Param text: ResourceStr = $r('app.string.common_empty');
   @Param viewId: string = '';
   @Param symbol: Resource | undefined = undefined;
 
@@ -67,7 +67,7 @@ export struct EmptyView {
 
 @ComponentV2
 export struct ErrorView {
-  @Param message: string = '';
+  @Param message: ResourceStr = '';
   @Param viewId: string = '';
   @Param fontSize: number = 13;
   @Param padH: number = 16;
@@ -93,7 +93,7 @@ export struct ErrorView {
       .alignItems(VerticalAlign.Center)
 
       if (this.retryable) {
-        Button('重试')
+        Button($r('app.string.common_retry'))
           .fontSize(13)
           .height(32)
           .backgroundColor($r('app.color.ag_background'))

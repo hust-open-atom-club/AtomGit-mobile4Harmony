@@ -10,6 +10,7 @@ import { LoadState, SessionStore } from '../../viewmodel/SessionStore';
 import {
   activityActionLabel,
   activityClock,
+  activityDayLabel,
   activityKindLabel,
   actorInitial
 } from '../../model/ActivityDisplay';
@@ -52,8 +53,11 @@ export struct ActivityPage {
     }
   }
 
-  private segmentLabels(): string[] {
-    const labels: string[] = ['Mine', 'Projects'];
+  private segmentLabels(): ResourceStr[] {
+    const labels: ResourceStr[] = [
+      $r('app.string.activity_segment_mine'),
+      $r('app.string.activity_segment_projects')
+    ];
     return labels;
   }
 
@@ -186,13 +190,13 @@ export struct ActivityPage {
 
       Row({ space: Dimens.xs }) {
         Text(this.store.lastUpdatedAt.length > 0
-          ? 'Updated ' + this.store.lastUpdatedAt
-          : 'Recent events')
+          ? $r('app.string.activity_updated', this.store.lastUpdatedAt)
+          : $r('app.string.activity_recent_events'))
           .fontSize(10)
           .fontColor($r('app.color.ag_text_tertiary'))
         Blank()
         if (this.store.source === ActivitySource.Project && this.store.selectedProject() !== undefined) {
-          Text('Selected project only')
+          Text($r('app.string.activity_selected_project_only'))
             .fontSize(10)
             .fontColor($r('app.color.ag_text_tertiary'))
             .maxLines(1)
@@ -311,7 +315,7 @@ export struct ActivityPage {
             .width(24)
             .height(24)
             .color($r('app.color.ag_accent'))
-          Text('Loading activity')
+          Text($r('app.string.activity_loading'))
             .fontSize(FontSize.body)
             .fontColor($r('app.color.ag_text_secondary'))
         }
@@ -333,7 +337,7 @@ export struct ActivityPage {
     } else if (this.store.source === ActivitySource.Project && !this.store.hasProjects()) {
       ListItem() {
         EmptyView({
-          text: 'No accessible projects',
+          text: $r('app.string.activity_no_projects'),
           symbol: $r('sys.symbol.folder'),
           viewId: 'activity_no_projects'
         })
@@ -342,8 +346,8 @@ export struct ActivityPage {
       ListItem() {
         EmptyView({
           text: this.store.source === ActivitySource.Personal
-            ? 'No recent activity for this account'
-            : 'No recent activity for this project',
+            ? $r('app.string.activity_empty_personal')
+            : $r('app.string.activity_empty_project'),
           symbol: $r('sys.symbol.wave'),
           viewId: 'activity_empty'
         })
@@ -364,7 +368,7 @@ export struct ActivityPage {
 
       ForEach(this.store.days, (day: ActivityDay) => {
         ListItem() {
-          Text(day.label)
+          Text(activityDayLabel(day.key))
             .fontSize(FontSize.caption)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ag_text_secondary'))
@@ -386,7 +390,7 @@ export struct ActivityPage {
               .width(18)
               .height(18)
               .color($r('app.color.ag_accent'))
-            Text('Loading more')
+            Text($r('app.string.common_loading_more'))
               .fontSize(FontSize.caption)
               .fontColor($r('app.color.ag_text_tertiary'))
           }
@@ -394,7 +398,7 @@ export struct ActivityPage {
           .justifyContent(FlexAlign.Center)
           .padding(Dimens.md)
         } else if (this.store.hasMore) {
-          Button('Load more')
+          Button($r('app.string.common_load_more'))
             .fontSize(FontSize.caption)
             .height(34)
             .backgroundColor($r('app.color.ag_accent_soft'))
@@ -404,7 +408,7 @@ export struct ActivityPage {
             })
             .id('activity_load_more')
         } else {
-          Text('You are all caught up')
+          Text($r('app.string.activity_all_caught_up'))
             .fontSize(10)
             .fontColor($r('app.color.ag_text_tertiary'))
             .padding({ top: Dimens.md, bottom: Dimens.xl })
@@ -445,7 +449,7 @@ export struct ActivityPage {
       .id('activity_list')
 
       AppTopBar({
-        title: '动态',
+        title: $r('app.string.activity_title'),
         subtitle: this.session.user === undefined ? '' : '@' + this.session.user.login,
         actions: this.topBarActions(),
         segments: this.segmentLabels(),

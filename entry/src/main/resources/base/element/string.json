@@ -11,6 +11,342 @@
     {
       "name": "EntryAbility_label",
       "value": "AtomGit"
+    },
+    {
+      "name": "common_retry",
+      "value": "Retry"
+    },
+    {
+      "name": "common_load_more",
+      "value": "Load more"
+    },
+    {
+      "name": "common_loading_more",
+      "value": "Loading more"
+    },
+    {
+      "name": "common_empty",
+      "value": "No content yet"
+    },
+    {
+      "name": "common_loading",
+      "value": "Loading..."
+    },
+    {
+      "name": "kind_issue",
+      "value": "Issue"
+    },
+    {
+      "name": "kind_pull_request",
+      "value": "Pull request"
+    },
+    {
+      "name": "kind_commit",
+      "value": "Commit"
+    },
+    {
+      "name": "kind_comment",
+      "value": "Comment"
+    },
+    {
+      "name": "kind_update",
+      "value": "Update"
+    },
+    {
+      "name": "month_jan",
+      "value": "Jan"
+    },
+    {
+      "name": "month_feb",
+      "value": "Feb"
+    },
+    {
+      "name": "month_mar",
+      "value": "Mar"
+    },
+    {
+      "name": "month_apr",
+      "value": "Apr"
+    },
+    {
+      "name": "month_may",
+      "value": "May"
+    },
+    {
+      "name": "month_jun",
+      "value": "Jun"
+    },
+    {
+      "name": "month_jul",
+      "value": "Jul"
+    },
+    {
+      "name": "month_aug",
+      "value": "Aug"
+    },
+    {
+      "name": "month_sep",
+      "value": "Sep"
+    },
+    {
+      "name": "month_oct",
+      "value": "Oct"
+    },
+    {
+      "name": "month_nov",
+      "value": "Nov"
+    },
+    {
+      "name": "month_dec",
+      "value": "Dec"
+    },
+    {
+      "name": "activity_title",
+      "value": "Activity"
+    },
+    {
+      "name": "activity_segment_mine",
+      "value": "Mine"
+    },
+    {
+      "name": "activity_segment_projects",
+      "value": "Projects"
+    },
+    {
+      "name": "activity_updated",
+      "value": "Updated %1$s"
+    },
+    {
+      "name": "activity_recent_events",
+      "value": "Recent events"
+    },
+    {
+      "name": "activity_selected_project_only",
+      "value": "Selected project only"
+    },
+    {
+      "name": "activity_loading",
+      "value": "Loading activity"
+    },
+    {
+      "name": "activity_no_projects",
+      "value": "No accessible projects"
+    },
+    {
+      "name": "activity_empty_personal",
+      "value": "No recent activity for this account"
+    },
+    {
+      "name": "activity_empty_project",
+      "value": "No recent activity for this project"
+    },
+    {
+      "name": "activity_all_caught_up",
+      "value": "You are all caught up"
+    },
+    {
+      "name": "activity_day_unknown",
+      "value": "Unknown date"
+    },
+    {
+      "name": "activity_day_today",
+      "value": "Today"
+    },
+    {
+      "name": "activity_day_yesterday",
+      "value": "Yesterday"
+    },
+    {
+      "name": "activity_day_date_jan",
+      "value": "Jan %1$d, %2$d"
+    },
+    {
+      "name": "activity_day_date_feb",
+      "value": "Feb %1$d, %2$d"
+    },
+    {
+      "name": "activity_day_date_mar",
+      "value": "Mar %1$d, %2$d"
+    },
+    {
+      "name": "activity_day_date_apr",
+      "value": "Apr %1$d, %2$d"
+    },
+    {
+      "name": "activity_day_date_may",
+      "value": "May %1$d, %2$d"
+    },
+    {
+      "name": "activity_day_date_jun",
+      "value": "Jun %1$d, %2$d"
+    },
+    {
+      "name": "activity_day_date_jul",
+      "value": "Jul %1$d, %2$d"
+    },
+    {
+      "name": "activity_day_date_aug",
+      "value": "Aug %1$d, %2$d"
+    },
+    {
+      "name": "activity_day_date_sep",
+      "value": "Sep %1$d, %2$d"
+    },
+    {
+      "name": "activity_day_date_oct",
+      "value": "Oct %1$d, %2$d"
+    },
+    {
+      "name": "activity_day_date_nov",
+      "value": "Nov %1$d, %2$d"
+    },
+    {
+      "name": "activity_day_date_dec",
+      "value": "Dec %1$d, %2$d"
+    },
+    {
+      "name": "activity_action_opened_issue",
+      "value": "opened an issue"
+    },
+    {
+      "name": "activity_action_opened_pull_request",
+      "value": "opened a pull request"
+    },
+    {
+      "name": "activity_action_opened_item",
+      "value": "opened an item"
+    },
+    {
+      "name": "activity_action_commented",
+      "value": "commented on"
+    },
+    {
+      "name": "activity_action_pushed",
+      "value": "pushed to"
+    },
+    {
+      "name": "activity_action_merged_pull_request",
+      "value": "merged a pull request"
+    },
+    {
+      "name": "activity_action_closed",
+      "value": "closed an item"
+    },
+    {
+      "name": "activity_action_reopened",
+      "value": "reopened an item"
+    },
+    {
+      "name": "activity_action_approved",
+      "value": "approved a pull request"
+    },
+    {
+      "name": "activity_action_assigned",
+      "value": "assigned an item"
+    },
+    {
+      "name": "activity_action_updated",
+      "value": "updated"
+    },
+    {
+      "name": "todo_title",
+      "value": "Todo"
+    },
+    {
+      "name": "todo_segment_pending",
+      "value": "To handle"
+    },
+    {
+      "name": "todo_segment_created",
+      "value": "Created by me"
+    },
+    {
+      "name": "todo_scope_assigned_issues",
+      "value": "Issues assigned to me"
+    },
+    {
+      "name": "todo_scope_assigned_pull_requests",
+      "value": "Pull requests assigned to me"
+    },
+    {
+      "name": "todo_scope_needs_approval_pull_requests",
+      "value": "Pull requests awaiting my approval"
+    },
+    {
+      "name": "todo_scope_needs_review_pull_requests",
+      "value": "Pull requests awaiting my review"
+    },
+    {
+      "name": "todo_scope_created_issues",
+      "value": "Issues I created"
+    },
+    {
+      "name": "todo_scope_created_pull_requests",
+      "value": "Pull requests I created"
+    },
+    {
+      "name": "todo_empty_assigned_issues",
+      "value": "No open issues are assigned to you"
+    },
+    {
+      "name": "todo_empty_assigned_pull_requests",
+      "value": "No open pull requests are assigned to you"
+    },
+    {
+      "name": "todo_empty_needs_approval_pull_requests",
+      "value": "No pull requests are awaiting your approval"
+    },
+    {
+      "name": "todo_empty_needs_review_pull_requests",
+      "value": "No pull requests are awaiting your review"
+    },
+    {
+      "name": "todo_empty_created_issues",
+      "value": "You have no open issues"
+    },
+    {
+      "name": "todo_empty_created_pull_requests",
+      "value": "You have no open pull requests"
+    },
+    {
+      "name": "todo_scope_loading",
+      "value": "Loading items"
+    },
+    {
+      "name": "todo_end_of_items",
+      "value": "End of loaded items"
+    },
+    {
+      "name": "todo_failed_source",
+      "value": "%1$d source could not be loaded"
+    },
+    {
+      "name": "todo_failed_sources",
+      "value": "%1$d sources could not be loaded"
+    },
+    {
+      "name": "todo_counts_note",
+      "value": "Counts show only items loaded on this device."
+    },
+    {
+      "name": "todo_count_loading",
+      "value": "Loading"
+    },
+    {
+      "name": "todo_count_unavailable",
+      "value": "Unavailable"
+    },
+    {
+      "name": "todo_count_loaded",
+      "value": "%1$d loaded"
+    },
+    {
+      "name": "todo_update_time_unavailable",
+      "value": "Update time unavailable"
+    },
+    {
+      "name": "todo_updated_at",
+      "value": "%1$s %2$d, %3$d %4$s:%5$s"
     }
   ]
 }
