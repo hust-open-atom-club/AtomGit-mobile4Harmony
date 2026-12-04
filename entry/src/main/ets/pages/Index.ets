@@ -11,13 +11,15 @@ import { GlassCard } from '../components/GlassCard';
 import { glassBorderColor } from '../components/Materials';
 import { ErrorView } from '../components/StatusViews';
 import { AppRoute, AppRouteName, IssueDetailParams, PullRequestDetailParams } from '../navigation/AppRoute';
-import { RepositoryItemKind, RepositoryItemRef, WorkItem } from '../model/CollaborationEntities';
+import { NotificationItem, RepositoryItemKind, RepositoryItemRef, WorkItem }
+  from '../model/CollaborationEntities';
 import { RepoBrowseStore } from '../viewmodel/RepoBrowseStore';
 import { LoadState, SessionStore } from '../viewmodel/SessionStore';
 import { ActivityStore } from '../viewmodel/ActivityStore';
 import { IssueDetailStore } from '../viewmodel/IssueDetailStore';
 import { PullRequestDetailStore } from '../viewmodel/PullRequestDetailStore';
 import { TodoStore } from '../viewmodel/TodoStore';
+import { NotificationStore } from '../viewmodel/NotificationStore';
 import { ActivityPage } from './activity/ActivityPage';
 import { IssueDetailPage } from './issue/IssueDetailPage';
 import { PullRequestDetailPage } from './pull/PullRequestDetailPage';
@@ -62,6 +64,7 @@ struct Index {
   @Local issueDetail: IssueDetailStore | undefined = undefined;
   @Local pullRequestDetail: PullRequestDetailStore | undefined = undefined;
   @Local todo: TodoStore | undefined = undefined;
+  @Local notification: NotificationStore | undefined = undefined;
   @Local currentTab: number = 0;
   @Local bootstrapped: boolean = false;
   @Local booting: boolean = true;
@@ -108,6 +111,7 @@ struct Index {
     this.issueDetail = c.issueDetail;
     this.pullRequestDetail = c.pullRequestDetail;
     this.todo = c.todo;
+    this.notification = c.notification;
     try {
       await c.bootstrap();
     } catch (err) {
@@ -120,6 +124,7 @@ struct Index {
       this.issueDetail = undefined;
       this.pullRequestDetail = undefined;
       this.todo = undefined;
+      this.notification = undefined;
     } finally {
       this.booting = false;
     }
@@ -300,7 +305,13 @@ struct Index {
     .tabBar(this.tabItem(1, this.tabs[1]))
 
     TabContent() {
-      NotificationPage()
+      NotificationPage({
+        store: this.notification as NotificationStore,
+        session: this.session as SessionStore,
+        onOpenTarget: (item: NotificationItem) => {
+          this.openTarget(item.target, item.targetKind, item.repository);
+        }
+      })
     }
     .tabBar(this.tabItem(2, this.tabs[2]))
 
@@ -444,7 +455,13 @@ struct Index {
               }
             })
           } else if (this.currentTab === 2) {
-            NotificationPage()
+            NotificationPage({
+              store: this.notification as NotificationStore,
+              session: this.session as SessionStore,
+              onOpenTarget: (item: NotificationItem) => {
+                this.openTarget(item.target, item.targetKind, item.repository);
+              }
+            })
           } else {
             MinePage({
               session: this.session as SessionStore,

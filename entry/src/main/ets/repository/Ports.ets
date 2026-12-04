@@ -105,7 +105,7 @@ export interface PullRequestRepository {
 }
 
 export interface NotificationRepository {
-  notifications(owner: string, repo: string, request: PageRequest,
+  notifications(owner: string, repo: string, request: PageRequest, unreadOnly: boolean,
     cancel?: CancellationSignal): Promise<Page<NotificationItem>>;
   markNotificationsRead(owner: string, repo: string, ids: string[], cancel?: CancellationSignal): Promise<void>;
 }
