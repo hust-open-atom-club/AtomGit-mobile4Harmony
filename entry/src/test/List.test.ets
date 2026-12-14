@@ -24,6 +24,8 @@ import pullRequestDetailStoreTest from './PullRequestDetailStore.test';
 import todoRepositoryTest from './TodoRepository.test';
 import todoStoreTest from './TodoStore.test';
 import refreshCoordinatorTest from './RefreshCoordinator.test';
+import todoWorkbenchTest from './TodoWorkbench.test';
+import todoWorklistStoreTest from './TodoWorklistStore.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -52,4 +54,6 @@ export default function testsuite() {
   todoRepositoryTest();
   todoStoreTest();
   refreshCoordinatorTest();
+  todoWorkbenchTest();
+  todoWorklistStoreTest();
 }
