@@ -35,6 +35,21 @@ class PagedRepository extends FakeRepository {
   }
 }
 
+class DeferredReposRepository extends FakeRepository {
+  private resolver: (value: Page<RepoSummary>) => void = () => {};
+
+  async myRepos(request: OffsetPageRequest): Promise<Page<RepoSummary>> {
+    this.requestedPages.push(request.page);
+    return new Promise<Page<RepoSummary>>((resolve) => {
+      this.resolver = resolve;
+    });
+  }
+
+  complete(request: OffsetPageRequest, items: RepoSummary[]): void {
+    this.resolver(new Page<RepoSummary>(items, request));
+  }
+}
+
 class DetailFailureRepository extends FakeRepository {
   failDetail: boolean = false;
 
@@ -148,6 +163,20 @@ export default function regressionTest() {
           seen.add(r.fullName);
         });
         expect(seen.size).assertEqual(3);
+      });
+    });
+
+    it('concurrent_load_repos_waits_for_the_in_flight_page', 0, () => {
+      const repo = new DeferredReposRepository();
+      const cred = new FakeCredentialStore();
+      const session = makeSession(repo, cred, new FakeCacheCleaner(), new AccountGuard());
+      const first = session.loadRepos();
+      const second = session.loadRepos();
+      expect(repo.requestedPages.length).assertEqual(1);
+      repo.complete(new OffsetPageRequest(1, 20), [fakeRepo('o/a')]);
+      return Promise.all([first, second]).then(() => {
+        expect(repo.requestedPages.length).assertEqual(1);
+        expect(session.repos.length).assertEqual(1);
       });
     });
 

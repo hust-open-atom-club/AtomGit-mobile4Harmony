@@ -152,6 +152,16 @@ export class TodoWorklistStore {
     this.ownedRepoCount = ownedRepos.length;
   }
 
+  /** Drops another account's cached rows before discovery awaits can render them. */
+  bindAccount(accountId: string, login: string): void {
+    const nextAccount = accountId.trim();
+    const nextLogin = login.trim();
+    if (nextAccount === this.accountKey && nextLogin === this.login) {
+      return;
+    }
+    this.initialize(nextAccount, nextLogin, []);
+  }
+
   async loadIfNeeded(): Promise<void> {
     if (this.loadedOnce || this.refreshing || this.resetting
       || this.state === LoadState.Loading || this.accountKey.length === 0) {

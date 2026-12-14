@@ -142,8 +142,8 @@ export default function todoWorkbenchTest() {
 
       expect(relativeTodoTime(item.updatedAt, now)).assertEqual('1 小时前');
       expect(todoRelations(item)[0]).assertEqual(TodoRelation.ReviewRequested);
-      expect(todoRelationLabel(todoRelations(item)[0])).assertEqual('待评审');
-      expect(todoStatusSummary(item, now).indexOf('待评审') < 0).assertTrue();
+      expect(todoRelationLabel(todoRelations(item)[0])).assertEqual('待 Review');
+      expect(todoStatusSummary(item, now).indexOf('待 Review') < 0).assertTrue();
       expect(todoStatusSummary(item, now).indexOf('2 条评论') >= 0).assertTrue();
 
       const openIssue = new TodoListItem(RepositoryItemKind.Issue,
@@ -159,15 +159,15 @@ export default function todoWorkbenchTest() {
       const readyNewer = new TodoListItem(RepositoryItemKind.PullRequest,
         new RepositoryItemRef('owner', 'repo', 12), 'Ready', 'open',
         '2026-11-24T09:00:00Z', [TodoRelation.ReviewRequested], 'author', [], [], 0, [],
-        '等待评审', false);
+        '等待 Review', false);
       const merged = mergeTodoItems([olderDraft], [readyNewer]);
       expect(merged.length).assertEqual(1);
       expect(merged[0].draft).assertFalse();
-      expect(merged[0].reviewState).assertEqual('等待评审');
+      expect(merged[0].reviewState).assertEqual('等待 Review');
       const reDrafted = new TodoListItem(RepositoryItemKind.PullRequest,
         new RepositoryItemRef('owner', 'repo', 12), 'Drafted again', 'open',
         '2026-11-24T10:00:00Z', [TodoRelation.ReviewRequested], 'author', [], [], 0, [],
-        '等待评审', true);
+        '等待 Review', true);
       const mergedAgain = mergeTodoItems(merged, [reDrafted]);
       expect(mergedAgain[0].draft).assertTrue();
     });
@@ -191,38 +191,38 @@ export default function todoWorkbenchTest() {
       const base = new TodoListItem(RepositoryItemKind.PullRequest, ref, 'Title', 'open',
         '2026-11-24T08:00:00Z',
         [TodoRelation.ReviewRequested, TodoRelation.ApprovalRequested],
-        'author', [], [], 2, [], '等待评审', false);
+        'author', [], [], 2, [], '等待 Review', false);
       const copy = new TodoListItem(RepositoryItemKind.PullRequest, ref, 'Title', 'open',
         '2026-11-24T08:00:00Z',
         [TodoRelation.ApprovalRequested, TodoRelation.ReviewRequested],
-        'author', [], [], 2, [], '等待评审', false);
+        'author', [], [], 2, [], '等待 Review', false);
       const retitled = new TodoListItem(RepositoryItemKind.PullRequest, ref, 'New title', 'open',
         '2026-11-24T08:00:00Z',
         [TodoRelation.ReviewRequested, TodoRelation.ApprovalRequested],
-        'author', [], [], 2, [], '等待评审', false);
+        'author', [], [], 2, [], '等待 Review', false);
       const fewerReasons = new TodoListItem(RepositoryItemKind.PullRequest, ref, 'Title', 'open',
         '2026-11-24T08:00:00Z', [TodoRelation.ReviewRequested],
-        'author', [], [], 2, [], '等待评审', false);
+        'author', [], [], 2, [], '等待 Review', false);
       const moreComments = new TodoListItem(RepositoryItemKind.PullRequest, ref, 'Title', 'open',
         '2026-11-24T08:00:00Z',
         [TodoRelation.ReviewRequested, TodoRelation.ApprovalRequested],
-        'author', [], [], 3, [], '等待评审', false);
+        'author', [], [], 3, [], '等待 Review', false);
       const updatedLater = new TodoListItem(RepositoryItemKind.PullRequest, ref, 'Title', 'open',
         '2026-11-24T09:00:00Z',
         [TodoRelation.ReviewRequested, TodoRelation.ApprovalRequested],
-        'author', [], [], 2, [], '等待评审', false);
+        'author', [], [], 2, [], '等待 Review', false);
       const reviewed = new TodoListItem(RepositoryItemKind.PullRequest, ref, 'Title', 'open',
         '2026-11-24T08:00:00Z',
         [TodoRelation.ReviewRequested, TodoRelation.ApprovalRequested],
-        'author', [], [], 2, [], '评审已通过', false);
+        'author', [], [], 2, [], 'Review 已通过', false);
       const drafted = new TodoListItem(RepositoryItemKind.PullRequest, ref, 'Title', 'open',
         '2026-11-24T08:00:00Z',
         [TodoRelation.ReviewRequested, TodoRelation.ApprovalRequested],
-        'author', [], [], 2, [], '等待评审', true);
+        'author', [], [], 2, [], '等待 Review', true);
       const closed = new TodoListItem(RepositoryItemKind.PullRequest, ref, 'Title', 'closed',
         '2026-11-24T08:00:00Z',
         [TodoRelation.ReviewRequested, TodoRelation.ApprovalRequested],
-        'author', [], [], 2, [], '等待评审', false);
+        'author', [], [], 2, [], '等待 Review', false);
 
       expect(base.key()).assertEqual(copy.key());
       expect(todoRowKey(base)).assertEqual(todoRowKey(copy));

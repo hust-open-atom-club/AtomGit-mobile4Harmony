@@ -14,10 +14,10 @@ import {
   RepositoryIdentityDto,
   UserIdentityDto
 } from '../model/CollaborationDtos';
-import { RepositoryItemKind, RepositoryItemRef, WorkItem } from '../model/CollaborationEntities';
+import { RepositoryItemKind, RepositoryItemRef } from '../model/CollaborationEntities';
 import { reviewDecision, ReviewDecision } from '../model/ReviewDecision';
 import { mergeTodoItems, TodoListItem, TodoRelation } from '../model/TodoWorkbench';
-import { PullRequestTodoScope, TodoRepository, TodoWorkbenchRepository } from './Ports';
+import { PullRequestTodoScope, TodoWorkbenchRepository } from './Ports';
 
 function segment(value: string): string {
   return encodeURIComponent(value);
@@ -196,9 +196,9 @@ function reviewState(dto: PullRequestDto): string {
     }
   }
   if (rejected > 0) {
-    return '评审未通过';
+    return 'Review 未通过';
   }
-  return approved === reviewers.length ? '评审已通过' : '等待评审';
+  return approved === reviewers.length ? 'Review 已通过' : '等待 Review';
 }
 
 function mapIssueItem(dto: IssueDto, endpoint: string, relations: TodoRelation[]): TodoListItem {
@@ -308,7 +308,7 @@ function throwIfCanceled(cancel: CancellationSignal | undefined, endpoint: strin
   }
 }
 
-export class TodoApiRepository implements TodoWorkbenchRepository, TodoRepository {
+export class TodoApiRepository implements TodoWorkbenchRepository {
   private readonly http: HttpPort;
 
   constructor(http: HttpPort) {
@@ -430,30 +430,5 @@ export class TodoApiRepository implements TodoWorkbenchRepository, TodoRepositor
     }
     throw new ApiError(ApiErrorKind.Parse, 0, 0,
       'unsupported pull request todo scope', '', endpoint);
-  }
-
-  // Legacy Todo tab port, kept until the workbench UI replaces it.
-  async assignedIssues(request: PageRequest,
-    cancel?: CancellationSignal): Promise<Page<WorkItem>> {
-    return this.legacyPage(await this.assignedIssueItems(request, cancel));
-  }
-
-  async createdIssues(request: PageRequest,
-    cancel?: CancellationSignal): Promise<Page<WorkItem>> {
-    return this.legacyPage(await this.createdIssueItems(request, cancel));
-  }
-
-  async pullRequests(scope: PullRequestTodoScope, request: PageRequest,
-    cancel?: CancellationSignal): Promise<Page<WorkItem>> {
-    return this.legacyPage(await this.pullRequestItems(scope, request, cancel));
-  }
-
-  private legacyPage(page: Page<TodoListItem>): Page<WorkItem> {
-    const items: WorkItem[] = [];
-    for (const item of page.items) {
-      items.push(new WorkItem(item.kind, item.ref, item.title, item.state, item.htmlUrl,
-        item.updatedAt));
-    }
-    return new Page<WorkItem>(items, page.request, page.nextRequest);
   }
 }

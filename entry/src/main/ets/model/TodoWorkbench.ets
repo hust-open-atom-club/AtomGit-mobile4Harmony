@@ -95,8 +95,8 @@ export function todoFilterOptions(kind: TodoListKind): TodoFilterOption[] {
     new TodoFilterOption(TodoFilter.Assigned, '交给你')
   ];
   if (kind === TodoListKind.PullRequests) {
-    options.push(new TodoFilterOption(TodoFilter.ToReview, '待我评审'));
-    options.push(new TodoFilterOption(TodoFilter.ToApprove, '待我审批'));
+    options.push(new TodoFilterOption(TodoFilter.ToReview, '待我 Review'));
+    options.push(new TodoFilterOption(TodoFilter.ToApprove, '待我 Approve'));
   }
   options.push(new TodoFilterOption(TodoFilter.CreatedByMe, '你发起的'));
   options.push(new TodoFilterOption(TodoFilter.OwnedProjects, '你的项目'));
@@ -108,9 +108,9 @@ export function todoFilterLabel(filter: TodoFilter): string {
     case TodoFilter.Assigned:
       return '交给你';
     case TodoFilter.ToReview:
-      return '待我评审';
+      return '待我 Review';
     case TodoFilter.ToApprove:
-      return '待我审批';
+      return '待我 Approve';
     case TodoFilter.CreatedByMe:
       return '你发起的';
     case TodoFilter.OwnedProjects:
@@ -125,9 +125,9 @@ export function todoRelationLabel(relation: TodoRelation): string {
     case TodoRelation.Assigned:
       return '交给你';
     case TodoRelation.ReviewRequested:
-      return '待评审';
+      return '待 Review';
     case TodoRelation.ApprovalRequested:
-      return '待审批';
+      return '待 Approve';
     case TodoRelation.OwnedProject:
       return '项目动态';
     default:
