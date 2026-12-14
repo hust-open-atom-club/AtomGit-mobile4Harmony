@@ -6,6 +6,7 @@ import { TodoPage } from '../../../main/ets/pages/todo/TodoPage';
 import { TodoWorklistPage } from '../../../main/ets/pages/todo/TodoWorklistPage';
 import {
   AppRouteName,
+  PullRequestDetailEntry,
   TodoListParams
 } from '../../../main/ets/navigation/AppRoute';
 import { RepositoryItemKind, RepositoryItemRef } from '../../../main/ets/model/CollaborationEntities';
@@ -85,7 +86,7 @@ struct Index {
         onBack: () => {
           this.pathStack.pop();
         },
-        onOpenItem: (_item: TodoListItem) => {
+        onOpenItem: (_item: TodoListItem, _entry: PullRequestDetailEntry) => {
         }
       })
     }

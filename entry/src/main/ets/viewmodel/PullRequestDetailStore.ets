@@ -490,6 +490,7 @@ export class PullRequestDetailStore {
     const ref = this.ref;
     const body = this.commentDraft;
     const previousIds = commentIds(this.comments);
+    const detailRevisionAtStart = this.detailRevision;
     const revision = ++this.commentWriteRevision;
     const token = this.replaceToken(this.commentWriteToken);
     this.commentWriteToken = token;
@@ -517,6 +518,10 @@ export class PullRequestDetailStore {
         this.comments = readback.items.slice();
         this.commentsNextRequest = readback.nextRequest;
         this.commentsHasMore = readback.hasMore;
+      }
+      const currentDetail = this.detail;
+      if (currentDetail !== undefined && this.detailRevision === detailRevisionAtStart) {
+        this.detail = currentDetail.withCommentCount(currentDetail.commentCount + 1);
       }
       this.commentDraft = '';
       this.commentSubmissionConfirmed = true;
@@ -586,10 +591,10 @@ export class PullRequestDetailStore {
       && detail.mergeState.mergedByUser === MergeGateStatus.Passed;
   }
 
-  async loadPolicy(): Promise<void> {
+  async loadPolicy(): Promise<boolean> {
     const ref = this.ref;
     if (ref === undefined || this.policyLoading) {
-      return;
+      return false;
     }
     const revision = ++this.policyRevision;
     this.policyLoading = true;
@@ -597,13 +602,15 @@ export class PullRequestDetailStore {
     try {
       const policy = await this.dataSource.pullRequestPolicy(ref.owner, ref.repo);
       if (revision !== this.policyRevision) {
-        return;
+        return false;
       }
       this.policy = policy;
+      return true;
     } catch (err) {
       if (revision === this.policyRevision) {
         this.manageError = asApiError(err).toUserMessage();
       }
+      return false;
     } finally {
       if (revision === this.policyRevision) {
         this.policyLoading = false;
@@ -946,16 +953,25 @@ export class PullRequestDetailStore {
     return mergeBlockedText(evaluateMerge(detail, this.mergeLock()));
   }
 
-  async merge(expectedHeadSha: string = ''): Promise<boolean> {
+  async merge(expectedHeadSha: string = '', mergeMethod: string = '',
+    expectedBaseRef: string = ''): Promise<boolean> {
     if (this.merging || this.closing || this.approving
       || this.ref === undefined || this.detail === undefined) {
       return false;
     }
     const expectedHead = expectedHeadSha.trim().length > 0
       ? expectedHeadSha.trim() : this.detail.headSha.trim();
+    const requestedMethod = mergeMethod.trim().length > 0
+      ? mergeMethod.trim() : this.detail.mergeMethod;
     if (expectedHead.length === 0) {
       this.setMergeFailure(new ApiError(ApiErrorKind.Conflict, 0, 0,
         '请先刷新 Pull Request 再 Merge。', '', '/pulls/merge'));
+      return false;
+    }
+    const expectedBase = expectedBaseRef.trim();
+    if (expectedBase.length > 0 && this.detail.baseRef.trim() !== expectedBase) {
+      this.setMergeFailure(new ApiError(ApiErrorKind.Conflict, 0, 0,
+        'Merge 目标分支已变更，请重新确认。', '', '/pulls/merge'));
       return false;
     }
     const initial = evaluateMerge(this.detail, this.mergeLock());
@@ -978,7 +994,7 @@ export class PullRequestDetailStore {
     this.mergeReadbackConfirmed = false;
     try {
       const readback = await this.dataSource.mergePullRequest(ref,
-        new MergePullRequestOptions(expectedHead, this.detail.mergeMethod, false, false), token);
+        new MergePullRequestOptions(expectedHead, requestedMethod, false, false), token);
       if (!this.isMergeCurrent(revision, token)) {
         return false;
       }

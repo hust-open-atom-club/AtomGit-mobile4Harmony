@@ -20,9 +20,20 @@ export class IssueDetailParams {
   constructor(ref: RepositoryItemRef) { this.ref = ref; }
 }
 
+export enum PullRequestDetailEntry {
+  Overview = 'overview',
+  Files = 'files',
+  Comments = 'comments'
+}
+
 export class PullRequestDetailParams {
   readonly ref: RepositoryItemRef;
-  constructor(ref: RepositoryItemRef) { this.ref = ref; }
+  readonly entry: PullRequestDetailEntry;
+  constructor(ref: RepositoryItemRef,
+    entry: PullRequestDetailEntry = PullRequestDetailEntry.Overview) {
+    this.ref = ref;
+    this.entry = entry;
+  }
 }
 
 export class TodoListParams {
@@ -46,8 +57,10 @@ export class AppRoute {
     return new AppRoute(AppRouteName.IssueDetail, new IssueDetailParams(ref));
   }
 
-  static pullRequest(ref: RepositoryItemRef): AppRoute {
-    return new AppRoute(AppRouteName.PullRequestDetail, new PullRequestDetailParams(ref));
+  static pullRequest(ref: RepositoryItemRef,
+    entry: PullRequestDetailEntry = PullRequestDetailEntry.Overview): AppRoute {
+    return new AppRoute(AppRouteName.PullRequestDetail,
+      new PullRequestDetailParams(ref, entry));
   }
 
   static repository(owner: string, repo: string): AppRoute {

@@ -14,6 +14,7 @@ import {
   AppRoute,
   AppRouteName,
   IssueDetailParams,
+  PullRequestDetailEntry,
   PullRequestDetailParams,
   TodoListParams
 } from '../navigation/AppRoute';
@@ -154,7 +155,8 @@ struct Index {
   }
 
   private async openTarget(target: RepositoryItemRef | undefined,
-    kind: RepositoryItemKind | undefined, repository: string): Promise<void> {
+    kind: RepositoryItemKind | undefined, repository: string,
+    entry: PullRequestDetailEntry = PullRequestDetailEntry.Overview): Promise<void> {
     if (target !== undefined && kind === RepositoryItemKind.Issue
       && target.owner.trim().length > 0 && target.repo.trim().length > 0 && target.number > 0) {
       const route = AppRoute.issue(target);
@@ -167,7 +169,7 @@ struct Index {
       if (store !== undefined && this.session !== undefined && this.session.user !== undefined) {
         store.setCurrentUser(this.session.user.login);
       }
-      const route = AppRoute.pullRequest(target);
+      const route = AppRoute.pullRequest(target, entry);
       this.pathStack.pushPathByName(route.name, route.params);
       return;
     }
@@ -226,6 +228,13 @@ struct Index {
     return new RepositoryItemRef('', '', 0);
   }
 
+  private pullRequestEntry(param: object): PullRequestDetailEntry {
+    if (param instanceof PullRequestDetailParams) {
+      return param.entry;
+    }
+    return PullRequestDetailEntry.Overview;
+  }
+
   @Builder
   pageMap(name: string, param: object): void {
     if (name === AppRouteName.RepositoryDetail) {
@@ -250,6 +259,7 @@ struct Index {
       PullRequestDetailPage({
         ref: this.pullRequestRef(param),
         store: this.pullRequestDetail as PullRequestDetailStore,
+        initialEntry: this.pullRequestEntry(param),
         onBack: () => {
           this.pathStack.pop();
         },
@@ -265,8 +275,8 @@ struct Index {
         onBack: () => {
           this.pathStack.pop();
         },
-        onOpenItem: (item: TodoListItem) => {
-          this.openTarget(item.ref, item.kind, item.ref.owner + '/' + item.ref.repo);
+        onOpenItem: (item: TodoListItem, entry: PullRequestDetailEntry) => {
+          this.openTarget(item.ref, item.kind, item.ref.owner + '/' + item.ref.repo, entry);
         }
       })
     }
