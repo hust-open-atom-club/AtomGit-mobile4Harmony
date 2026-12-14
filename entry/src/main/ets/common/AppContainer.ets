@@ -80,6 +80,12 @@ export class AppContainer {
         }
       }, (ref: RepositoryItemRef) => {
         this.publishCollaborationRefresh(RefreshDomain.PullRequest, ref);
+      }, (ref: RepositoryItemRef) => {
+        this.publishCollaborationRefresh(RefreshDomain.PullRequest, ref);
+      }, (ref: RepositoryItemRef) => {
+        this.publishCollaborationRefresh(RefreshDomain.PullRequest, ref);
+      }, (ref: RepositoryItemRef) => {
+        this.publishCollaborationRefresh(RefreshDomain.PullRequest, ref);
       });
     this.http.setTokenSource(this.session.tokenSource());
     this.settings.open(ctx);
