@@ -4,8 +4,10 @@ import {
   ApiErrorKind,
   buildApiError,
   kindFromStatus,
-  parseErrorBody
+  parseErrorBody,
+  userMessageFor
 } from '../main/ets/common/ApiError';
+import { apiErrorFromResponse } from '../main/ets/network/HttpClient';
 
 export default function apiErrorTest() {
   describe('ApiError', () => {
@@ -79,6 +81,48 @@ export default function apiErrorTest() {
       const err = new ApiError(ApiErrorKind.RateLimited, 429, 429, 'rate limited', 't-1', '/api/v5/user/issues');
       expect(err.toUserMessage()).assertEqual('请求过于频繁，请稍后再试');
       expect(err.toUserMessage().indexOf('Bearer')).assertEqual(-1);
+    });
+
+    it('hides_server_authored_conflict_text_but_keeps_local_reasons', 0, () => {
+      const server = buildApiError(409,
+        '{"error_code":409,"error_message":"You do not have permission to close this mr"}',
+        '/pulls/42');
+      expect(server.serverAuthored).assertTrue();
+      expect(server.toUserMessage().indexOf('You do not have permission')).assertEqual(-1);
+      expect(server.toUserMessage())
+        .assertEqual(new ApiError(ApiErrorKind.Conflict, 0, 0, '', '', '/x').toUserMessage());
+
+      const local = new ApiError(ApiErrorKind.Conflict, 0, 0,
+        'Only the author or a repository member can close this pull request.', '',
+        '/pulls/close');
+      expect(local.serverAuthored).assertFalse();
+      expect(local.toUserMessage())
+        .assertEqual('Only the author or a repository member can close this pull request.');
+    });
+
+    it('keeps_server_provenance_when_wrapping_http_responses', 0, () => {
+      const conflict = apiErrorFromResponse(409,
+        '{"error_code":409,"error_message":"You do not have permission to close this mr"}',
+        undefined, 'https://api.atomgit.com/api/v5/repos/owner/repo/pulls/42');
+      expect(conflict.kind).assertEqual(ApiErrorKind.Conflict);
+      expect(conflict.serverAuthored).assertTrue();
+      expect(conflict.toUserMessage().indexOf('You do not have permission')).assertEqual(-1);
+      expect(conflict.toUserMessage())
+        .assertEqual(new ApiError(ApiErrorKind.Conflict, 0, 0, '', '', '/x').toUserMessage());
+      expect(conflict.message).assertEqual('You do not have permission to close this mr');
+
+      const limited = apiErrorFromResponse(429, '{}', '7',
+        'https://api.atomgit.com/api/v5/repos/owner/repo/issues');
+      expect(limited.kind).assertEqual(ApiErrorKind.RateLimited);
+      expect(limited.message).assertEqual('7');
+      expect(limited.serverAuthored).assertTrue();
+    });
+
+    it('falls_back_to_generic_copy_for_non_api_errors', 0, () => {
+      expect(userMessageFor(new Error('transport exploded')))
+        .assertEqual('Request failed. Try again.');
+      const unknown = new ApiError(ApiErrorKind.Unknown, 0, 0, 'transport exploded', '', '/x');
+      expect(unknown.toUserMessage().indexOf('transport exploded')).assertEqual(-1);
     });
   });
 }

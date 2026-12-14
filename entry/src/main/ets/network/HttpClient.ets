@@ -160,7 +160,7 @@ export class HttpClient implements HttpPort {
         }
       }
       const ctx = new RetryContext(spec.method, attempt, lastError.kind);
-      if (!shouldRetry(ctx)) {
+      if (!spec.retryable || !shouldRetry(ctx)) {
         throw lastError;
       }
       const delay = computeDelayMs(parseRetryAfter(retryAfter, Date.now()), attempt, this.config.backoff);
@@ -193,11 +193,8 @@ export class HttpClient implements HttpPort {
         bodyText = rawResult;
       }
       if (status < 200 || status >= 300) {
-        // Retry-After 存进 error.message 供重试使用
         const retryAfter = readHeader(resp.header, 'retry-after');
-        const err = buildApiError(status, bodyText, redactUrl(url));
-        throw new ApiError(err.kind, err.status, err.errorCode, retryAfter ?? err.message,
-          err.traceId, err.endpoint);
+        throw apiErrorFromResponse(status, bodyText, retryAfter, url);
       }
       const truncated = bodyText.length >= this.config.maxBytes;
       return new HttpResult(bodyText, status, readHeader(resp.header, 'retry-after'), truncated);
@@ -227,6 +224,14 @@ export class HttpClient implements HttpPort {
   }
 }
 
+/** Maps a non-2xx response to an ApiError, keeping Retry-After for the retry loop. */
+export function apiErrorFromResponse(status: number, bodyText: string,
+  retryAfter: string | undefined, url: string): ApiError {
+  const err = buildApiError(status, bodyText, redactUrl(url));
+  return new ApiError(err.kind, err.status, err.errorCode, retryAfter ?? err.message,
+    err.traceId, err.endpoint, err.serverAuthored);
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise<void>((resolve) => {
     setTimeout(() => resolve(), ms);
@@ -244,8 +249,9 @@ function toRequestMethod(m: HttpMethod): http.RequestMethod {
     if (deviceInfo.apiAvailable('26.0.0')) {
       return http.RequestMethod.PATCH;
     }
-    throw new ApiError(ApiErrorKind.MethodNotAllowed, 0, 0,
-      'patch is not supported on this API level', '', '');
+    // The enum member is API 26+, but the native stack accepts the method
+    // string on earlier levels; pull request close needs a real PATCH.
+    return 'PATCH' as http.RequestMethod;
   }
   if (m === HttpMethod.DELETE) {
     return http.RequestMethod.DELETE;

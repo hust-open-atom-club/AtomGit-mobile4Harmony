@@ -12,15 +12,17 @@ export class RequestSpec {
   readonly body?: string;
   readonly useV8: boolean;
   readonly withAuth: boolean;
+  readonly retryable: boolean;
 
   constructor(method: HttpMethod, path: string, query: string[],
-    useV8: boolean, withAuth: boolean, body?: string) {
+    useV8: boolean, withAuth: boolean, body?: string, retryable: boolean = true) {
     this.method = method;
     this.path = path;
     this.query = query;
     this.useV8 = useV8;
     this.withAuth = withAuth;
     this.body = body;
+    this.retryable = retryable;
   }
 }
 

@@ -13,6 +13,35 @@ import { HttpMethod } from '../main/ets/network/NetworkPolicy';
 
 export default function requestSpecTest() {
   describe('RequestSpec', () => {
+    it('defaults_to_existing_retry_policy_for_all_methods', 0, () => {
+      const methods: HttpMethod[] = [
+        HttpMethod.GET, HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE
+      ];
+      for (const method of methods) {
+        expect(new RequestSpec(method, '/user', [], false, true).retryable).assertTrue();
+        expect(new RequestSpec(method, '/user', [], false, true, '{}').retryable).assertTrue();
+      }
+    });
+
+    it('disables_retries_without_changing_the_request_payload', 0, () => {
+      const spec = new RequestSpec(HttpMethod.PUT, '/repos/o/r/pulls/1/merge', [],
+        false, true, '{"force_merge":false}', false);
+      expect(spec.retryable).assertFalse();
+      expect(spec.method).assertEqual(HttpMethod.PUT);
+      expect(spec.body).assertEqual('{"force_merge":false}');
+      expect(buildUrl(spec)).assertEqual(BASE_V5 + '/repos/o/r/pulls/1/merge');
+      expect(buildHeaders(spec, 'T')['Authorization']).assertEqual('Bearer T');
+      expect(buildHeaders(spec, 'T')['Content-Type']).assertEqual('application/json');
+    });
+
+    it('supports_retry_configuration_without_a_body', 0, () => {
+      const disabled = new RequestSpec(HttpMethod.GET, '/user', [], false, true, undefined, false);
+      const enabled = new RequestSpec(HttpMethod.GET, '/user', [], false, true, undefined, true);
+      expect(disabled.retryable).assertFalse();
+      expect(disabled.body === undefined).assertTrue();
+      expect(enabled.retryable).assertTrue();
+    });
+
     it('builds_v5_and_v8_urls', 0, () => {
       const v5 = buildUrl(new RequestSpec(HttpMethod.GET, '/user', [], false, true));
       expect(v5).assertEqual(BASE_V5 + '/user');
