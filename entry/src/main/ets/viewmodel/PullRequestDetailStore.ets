@@ -3,20 +3,28 @@ import { CancelToken } from '../network/HttpClient';
 import { OffsetPageRequest, Page, PageRequest } from '../common/Pager';
 import {
   CollaborationComment,
+  PullRequestCommit,
   PullRequestDetail,
   PullRequestFile,
   RepositoryItemRef
 } from '../model/CollaborationEntities';
 import {
   ApprovePullRequestOptions,
+  MergePullRequestOptions,
+  PullRequestCommitsOptions,
   PullRequestFilesOptions,
   PullRequestRepository
 } from '../repository/Ports';
 import {
+  CollaborationRole,
+  PullRequestPolicy,
+  PullRequestPolicyUpdate
+} from '../model/PullRequestSettings';
+import { isApprovalAccepted } from '../model/PullRequestAction';
+import {
   APPROVAL_READBACK_UNCONFIRMED_MESSAGE,
   PR_HEAD_MISMATCH_MESSAGE,
-  PullRequestHeadMismatchError,
-  isApprovalAccepted
+  PullRequestHeadMismatchError
 } from '../repository/PullRequestRepository';
 
 export enum ApprovalUiState {
@@ -30,9 +38,13 @@ export enum ApprovalUiState {
 export const COMMENT_CONFIRMATION_FAILED_MESSAGE: string =
   'The comment was submitted, but it could not be confirmed in the refreshed comments.';
 
+function emptyDetail(ref: RepositoryItemRef): PullRequestDetail {
+  return new PullRequestDetail(ref, '', '', '', false, '', false, '', '', '', '', '');
+}
+
 class EmptyPullRequestRepository implements PullRequestRepository {
   async pullRequest(ref: RepositoryItemRef): Promise<PullRequestDetail> {
-    return new PullRequestDetail(ref, '', '', '', false, '', false, '', '', '', '', '', []);
+    return emptyDetail(ref);
   }
 
   async pullRequestComments(ref: RepositoryItemRef, request: PageRequest):
@@ -44,10 +56,46 @@ class EmptyPullRequestRepository implements PullRequestRepository {
     return [];
   }
 
+  async pullRequestCommits(ref: RepositoryItemRef): Promise<PullRequestCommit[]> {
+    return [];
+  }
+
   async addPullRequestComment(ref: RepositoryItemRef, body: string): Promise<void> {
   }
 
-  async approvePullRequest(ref: RepositoryItemRef, options?: ApprovePullRequestOptions): Promise<void> {
+  async approvePullRequest(ref: RepositoryItemRef, options?: ApprovePullRequestOptions):
+    Promise<PullRequestDetail> {
+    return emptyDetail(ref);
+  }
+
+  async mergePullRequest(ref: RepositoryItemRef,
+    options?: MergePullRequestOptions): Promise<PullRequestDetail> {
+    return emptyDetail(ref);
+  }
+
+  async closePullRequest(ref: RepositoryItemRef): Promise<PullRequestDetail> {
+    return emptyDetail(ref);
+  }
+
+  async addPullRequestRole(ref: RepositoryItemRef, role: CollaborationRole,
+    logins: string[]): Promise<void> {
+  }
+
+  async removePullRequestRole(ref: RepositoryItemRef, role: CollaborationRole,
+    logins: string[]): Promise<void> {
+  }
+
+  async setPullRequestMergers(ref: RepositoryItemRef, logins: string[]): Promise<void> {
+  }
+
+  async pullRequestPolicy(owner: string, repo: string): Promise<PullRequestPolicy> {
+    return new PullRequestPolicy();
+  }
+
+  async updatePullRequestPolicy(owner: string, repo: string,
+    update: PullRequestPolicyUpdate): Promise<PullRequestPolicy> {
+    return new PullRequestPolicy(update.requiredReviewers, update.requiredApprovers,
+      update.requiredTesters);
   }
 }
 
@@ -576,6 +624,12 @@ export class PullRequestDetailStore {
     const login = this.currentUserLogin.trim().toLowerCase();
     if (login.length === 0) {
       return false;
+    }
+    for (const approver of detail.assignees) {
+      if (approver.login.trim().toLowerCase() === login
+        && isApprovalAccepted(approver.acceptStatus)) {
+        return true;
+      }
     }
     for (const reviewer of detail.approvalReviewers) {
       if (reviewer.login.trim().toLowerCase() === login
