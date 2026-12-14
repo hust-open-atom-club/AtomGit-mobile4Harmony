@@ -32,9 +32,11 @@ export class ApiError extends Error {
   readonly errorCode: number;
   readonly traceId: string;
   readonly endpoint: string;
+  // Server-authored copy is not shown to users; locally constructed copy may be shown.
+  readonly serverAuthored: boolean;
 
   constructor(kind: ApiErrorKind, status: number, errorCode: number,
-    message: string, traceId: string, endpoint: string) {
+    message: string, traceId: string, endpoint: string, serverAuthored: boolean = false) {
     super(message);
     this.name = 'ApiError';
     this.kind = kind;
@@ -42,6 +44,7 @@ export class ApiError extends Error {
     this.errorCode = errorCode;
     this.traceId = traceId;
     this.endpoint = endpoint;
+    this.serverAuthored = serverAuthored;
   }
 
   requiresReLogin(): boolean {
@@ -65,7 +68,9 @@ export class ApiError extends Error {
       case ApiErrorKind.MethodNotAllowed:
         return '当前操作不被支持';
       case ApiErrorKind.Conflict:
-        return '资源状态冲突，请刷新后重试';
+        // Conflicts are usually constructed locally with a specific reason to show.
+        return this.serverAuthored || this.message.length === 0
+          ? '资源状态冲突，请刷新后重试' : this.message;
       case ApiErrorKind.UnsafeRequest:
         return '请求被安全策略拒绝';
       case ApiErrorKind.Unprocessable:
@@ -84,6 +89,11 @@ export class ApiError extends Error {
         return '请求失败，请稍后重试';
     }
   }
+}
+
+/** Single user-copy mapping for caught errors; non-ApiError values use a generic fallback. */
+export function userMessageFor(error: Object): string {
+  return error instanceof ApiError ? error.toUserMessage() : 'Request failed. Try again.';
 }
 
 // HTTP 状态码 → 类别；error_code 仅作回退
@@ -150,5 +160,6 @@ export function buildApiError(status: number, body: string | undefined, endpoint
   const errorCode = typeof parsed.error_code === 'number' ? parsed.error_code : 0;
   const message = parsed.error_message ?? parsed.message ?? '';
   const traceId = parsed.trace_id ?? '';
-  return new ApiError(kindFromStatus(status, errorCode), status, errorCode, message, traceId, endpoint);
+  return new ApiError(kindFromStatus(status, errorCode), status, errorCode, message, traceId,
+    endpoint, true);
 }

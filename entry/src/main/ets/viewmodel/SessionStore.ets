@@ -1,4 +1,4 @@
-import { ApiError, ApiErrorKind } from '../common/ApiError';
+import { ApiError, ApiErrorKind, userMessageFor } from '../common/ApiError';
 import { OffsetPageRequest } from '../common/Pager';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { TokenSource } from '../network/HttpClient';
@@ -104,7 +104,7 @@ export class SessionStore {
       hilog.error(0x0000, 'AtomGit', 'login failed: %{public}s :: %{public}s',
         err instanceof ApiError ? 'ApiError kind=' + err.kind.toString() : 'raw ' + (typeof err),
         err instanceof Error ? err.message : '');
-      this.errorMessage = toUserMessage(err);
+      this.errorMessage = userMessageFor(err);
       this.needReLogin = err instanceof ApiError && err.requiresReLogin();
       this.state = LoadState.Error;
       return false;
@@ -139,7 +139,7 @@ export class SessionStore {
       this.user = undefined;
       this.loggedIn = false;
       this.needReLogin = expired;
-      this.errorMessage = toUserMessage(err);
+      this.errorMessage = userMessageFor(err);
       this.state = LoadState.Error;
       return false;
     }
@@ -166,7 +166,7 @@ export class SessionStore {
       }
       this.state = LoadState.Ready;
     } catch (err) {
-      this.errorMessage = toUserMessage(err);
+      this.errorMessage = userMessageFor(err);
       this.state = LoadState.Error;
     } finally {
       this.loadingRepos = false;
@@ -182,7 +182,7 @@ export class SessionStore {
       this.orgs = await this.dataSource.orgsOf(me.login);
       this.namespaces = await this.dataSource.myNamespaces();
     } catch (err) {
-      this.errorMessage = toUserMessage(err);
+      this.errorMessage = userMessageFor(err);
     }
   }
 
@@ -216,9 +216,4 @@ export class SessionStore {
   }
 }
 
-function toUserMessage(err: Object): string {
-  if (err instanceof ApiError) {
-    return err.toUserMessage();
-  }
-  return '操作失败，请稍后重试';
-}
+
