@@ -7,11 +7,17 @@ import {
   CollaborationComment,
   IssueDetail,
   NotificationItem,
+  PullRequestCommit,
   PullRequestDetail,
   PullRequestFile,
   RepositoryItemRef
 } from '../model/CollaborationEntities';
 import { TodoListItem } from '../model/TodoWorkbench';
+import {
+  CollaborationRole,
+  PullRequestPolicy,
+  PullRequestPolicyUpdate
+} from '../model/PullRequestSettings';
 
 export interface UserRepository {
   currentUser(cancel?: CancellationSignal): Promise<CurrentUser>;
@@ -42,6 +48,7 @@ export enum PullRequestTodoScope {
 /** Client caps applied while loading pull request files. */
 export const DEFAULT_MAX_PR_FILES: number = 100;
 export const DEFAULT_MAX_PATCH_CHARS: number = 200000;
+export const DEFAULT_MAX_PR_COMMITS: number = 100;
 
 export class PullRequestFilesOptions {
   readonly maxFiles: number;
@@ -53,6 +60,15 @@ export class PullRequestFilesOptions {
       ? Math.floor(maxFiles) : DEFAULT_MAX_PR_FILES;
     this.maxPatchChars = Number.isFinite(maxPatchChars) && maxPatchChars >= 1
       ? Math.floor(maxPatchChars) : DEFAULT_MAX_PATCH_CHARS;
+  }
+}
+
+export class PullRequestCommitsOptions {
+  readonly maxCommits: number;
+
+  constructor(maxCommits: number = DEFAULT_MAX_PR_COMMITS) {
+    this.maxCommits = Number.isFinite(maxCommits) && maxCommits >= 1
+      ? Math.floor(maxCommits) : DEFAULT_MAX_PR_COMMITS;
   }
 }
 
@@ -68,6 +84,23 @@ export class ApprovePullRequestOptions {
   constructor(force: boolean = false, expectedHeadSha: string = '') {
     this.force = force;
     this.expectedHeadSha = expectedHeadSha;
+  }
+}
+
+/** Merge options. Expected head prevents merging a version that changed after review. */
+export class MergePullRequestOptions {
+  readonly expectedHeadSha: string;
+  readonly mergeMethod: string;
+  readonly forceMerge: boolean;
+  readonly squash: boolean;
+
+  constructor(expectedHeadSha: string = '', mergeMethod: string = '',
+    forceMerge: boolean = false, squash: boolean = false) {
+    this.expectedHeadSha = expectedHeadSha.trim();
+    // Empty means "use the repository default"; the adapter omits merge_method.
+    this.mergeMethod = mergeMethod.trim();
+    this.forceMerge = forceMerge;
+    this.squash = squash;
   }
 }
 
@@ -103,11 +136,29 @@ export interface PullRequestRepository {
     cancel?: CancellationSignal): Promise<Page<CollaborationComment>>;
   pullRequestFiles(ref: RepositoryItemRef, options?: PullRequestFilesOptions,
     cancel?: CancellationSignal): Promise<PullRequestFile[]>;
+  pullRequestCommits(ref: RepositoryItemRef, options?: PullRequestCommitsOptions,
+    cancel?: CancellationSignal): Promise<PullRequestCommit[]>;
   addPullRequestComment(ref: RepositoryItemRef, body: string,
     cancel?: CancellationSignal): Promise<void>;
   /** The caller is expected to read the PR detail back before showing success. */
   approvePullRequest(ref: RepositoryItemRef, options?: ApprovePullRequestOptions,
+    cancel?: CancellationSignal): Promise<PullRequestDetail>;
+  /** Server-enforced merge permission; resolves with reread detail only after confirmation. */
+  mergePullRequest(ref: RepositoryItemRef, options?: MergePullRequestOptions,
+    cancel?: CancellationSignal): Promise<PullRequestDetail>;
+  /** Closes an open pull request; resolves with reread detail only after confirmation. */
+  closePullRequest(ref: RepositoryItemRef, cancel?: CancellationSignal): Promise<PullRequestDetail>;
+  addPullRequestRole(ref: RepositoryItemRef, role: CollaborationRole, logins: string[],
     cancel?: CancellationSignal): Promise<void>;
+  removePullRequestRole(ref: RepositoryItemRef, role: CollaborationRole, logins: string[],
+    cancel?: CancellationSignal): Promise<void>;
+  /** Replaces the configured merger list; the server does not echo it back on reads. */
+  setPullRequestMergers(ref: RepositoryItemRef, logins: string[],
+    cancel?: CancellationSignal): Promise<void>;
+  pullRequestPolicy(owner: string, repo: string,
+    cancel?: CancellationSignal): Promise<PullRequestPolicy>;
+  updatePullRequestPolicy(owner: string, repo: string, update: PullRequestPolicyUpdate,
+    cancel?: CancellationSignal): Promise<PullRequestPolicy>;
 }
 
 export interface NotificationRepository {
