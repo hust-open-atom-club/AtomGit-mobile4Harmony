@@ -85,6 +85,91 @@ export class ApprovalReviewer {
   }
 }
 
+/** Assignee/approver read model; acceptance is display-only in P0. */
+export class PullRequestApprover {
+  readonly login: string;
+  readonly name: string;
+  readonly acceptStatus: string;
+  readonly isAssignee: boolean;
+  readonly codeOwner: boolean;
+
+  constructor(login: string, name: string, acceptStatus: string,
+    isAssignee: boolean = false, codeOwner: boolean = false) {
+    this.login = login;
+    this.name = name;
+    this.acceptStatus = acceptStatus;
+    this.isAssignee = isAssignee;
+    this.codeOwner = codeOwner;
+  }
+}
+
+/** Three-state gate so a missing server field is never treated as a pass. */
+export enum MergeGateStatus {
+  Passed = 'passed',
+  Failed = 'failed',
+  NotReported = 'not_reported'
+}
+
+/** Server merge gates for the authenticated viewer. */
+export class PullRequestMergeState {
+  readonly reported: boolean;
+  readonly overall: MergeGateStatus;
+  readonly mergedByUser: MergeGateStatus;
+  readonly statusWithoutUserAuth: MergeGateStatus;
+  readonly conflict: MergeGateStatus;
+  readonly branchMissing: MergeGateStatus;
+  readonly workInProgress: MergeGateStatus;
+  readonly resolveDiscussion: MergeGateStatus;
+  readonly ciState: MergeGateStatus;
+  readonly approvals: MergeGateStatus;
+  readonly mergeBySelf: MergeGateStatus;
+  readonly nonFastForward: MergeGateStatus;
+  readonly canForceMerge: boolean;
+  readonly serverReason: string;
+
+  constructor(reported: boolean = false,
+    overall: MergeGateStatus = MergeGateStatus.NotReported,
+    mergedByUser: MergeGateStatus = MergeGateStatus.NotReported,
+    statusWithoutUserAuth: MergeGateStatus = MergeGateStatus.NotReported,
+    conflict: MergeGateStatus = MergeGateStatus.NotReported,
+    branchMissing: MergeGateStatus = MergeGateStatus.NotReported,
+    workInProgress: MergeGateStatus = MergeGateStatus.NotReported,
+    resolveDiscussion: MergeGateStatus = MergeGateStatus.NotReported,
+    ciState: MergeGateStatus = MergeGateStatus.NotReported,
+    approvals: MergeGateStatus = MergeGateStatus.NotReported,
+    mergeBySelf: MergeGateStatus = MergeGateStatus.NotReported,
+    nonFastForward: MergeGateStatus = MergeGateStatus.NotReported,
+    canForceMerge: boolean = false,
+    serverReason: string = '') {
+    this.reported = reported;
+    this.overall = overall;
+    this.mergedByUser = mergedByUser;
+    this.statusWithoutUserAuth = statusWithoutUserAuth;
+    this.conflict = conflict;
+    this.branchMissing = branchMissing;
+    this.workInProgress = workInProgress;
+    this.resolveDiscussion = resolveDiscussion;
+    this.ciState = ciState;
+    this.approvals = approvals;
+    this.mergeBySelf = mergeBySelf;
+    this.nonFastForward = nonFastForward;
+    this.canForceMerge = canForceMerge;
+    this.serverReason = serverReason;
+  }
+
+  static notReported(): PullRequestMergeState {
+    return new PullRequestMergeState();
+  }
+
+  static allPassed(canForceMerge: boolean = false): PullRequestMergeState {
+    return new PullRequestMergeState(true, MergeGateStatus.Passed, MergeGateStatus.Passed,
+      MergeGateStatus.Passed, MergeGateStatus.Passed, MergeGateStatus.Passed,
+      MergeGateStatus.Passed, MergeGateStatus.Passed, MergeGateStatus.Passed,
+      MergeGateStatus.Passed, MergeGateStatus.Passed, MergeGateStatus.Passed,
+      canForceMerge, '');
+  }
+}
+
 /** Pull request detail; carries the head SHA and approval readback fields. */
 export class PullRequestDetail {
   readonly ref: RepositoryItemRef;
@@ -100,11 +185,25 @@ export class PullRequestDetail {
   readonly updatedAt: string;
   readonly author: string;
   readonly approvalReviewers: ApprovalReviewer[];
+  readonly draft: boolean;
+  readonly mergeCheck: MergeGateStatus;
+  readonly mergeState: PullRequestMergeState;
+  readonly headRef: string;
+  readonly baseRef: string;
+  readonly assignees: PullRequestApprover[];
+  readonly mergeMethod: string;
+  readonly commentCount: number;
+  readonly testers: string[];
 
   constructor(ref: RepositoryItemRef, title: string, body: string, state: string,
     merged: boolean, mergedAt: string, mergeable: boolean, headSha: string, baseSha: string,
     htmlUrl: string, updatedAt: string, author: string,
-    approvalReviewers: ApprovalReviewer[] = []) {
+    approvalReviewers: ApprovalReviewer[] = [], draft: boolean = false,
+    mergeCheck: MergeGateStatus = MergeGateStatus.NotReported,
+    mergeState: PullRequestMergeState = PullRequestMergeState.notReported(),
+    headRef: string = '', baseRef: string = '',
+    assignees: PullRequestApprover[] = [], mergeMethod: string = '',
+    commentCount: number = 0, testers: string[] = []) {
     this.ref = ref;
     this.title = title;
     this.body = body;
@@ -118,6 +217,35 @@ export class PullRequestDetail {
     this.updatedAt = updatedAt;
     this.author = author;
     this.approvalReviewers = approvalReviewers;
+    this.draft = draft;
+    this.mergeCheck = mergeCheck;
+    this.mergeState = mergeState;
+    this.headRef = headRef;
+    this.baseRef = baseRef;
+    this.assignees = assignees;
+    this.mergeMethod = mergeMethod;
+    this.commentCount = commentCount;
+    this.testers = testers;
+  }
+}
+
+/** One commit in a pull request; `message` keeps the raw commit message. */
+export class PullRequestCommit {
+  readonly sha: string;
+  readonly message: string;
+  readonly authorLogin: string;
+  readonly authorName: string;
+  readonly committedAt: string;
+  readonly htmlUrl: string;
+
+  constructor(sha: string, message: string, authorLogin: string, authorName: string,
+    committedAt: string, htmlUrl: string) {
+    this.sha = sha;
+    this.message = message;
+    this.authorLogin = authorLogin;
+    this.authorName = authorName;
+    this.committedAt = committedAt;
+    this.htmlUrl = htmlUrl;
   }
 }
 

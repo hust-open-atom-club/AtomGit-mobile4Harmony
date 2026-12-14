@@ -6,15 +6,26 @@ import { OffsetPageRequest, Page, PageRequest } from '../main/ets/common/Pager';
 import {
   ApprovalReviewer,
   CollaborationComment,
+  MergeGateStatus,
+  PullRequestApprover,
+  PullRequestCommit,
   PullRequestDetail,
   PullRequestFile,
+  PullRequestMergeState,
   RepositoryItemRef
 } from '../main/ets/model/CollaborationEntities';
 import {
   ApprovePullRequestOptions,
+  MergePullRequestOptions,
+  PullRequestCommitsOptions,
   PullRequestFilesOptions,
   PullRequestRepository
 } from '../main/ets/repository/Ports';
+import {
+  CollaborationRole,
+  PullRequestPolicy,
+  PullRequestPolicyUpdate
+} from '../main/ets/model/PullRequestSettings';
 import { PullRequestHeadMismatchError } from '../main/ets/repository/PullRequestRepository';
 import {
   ApprovalUiState,
@@ -141,7 +152,7 @@ class FakePullRequestRepository implements PullRequestRepository {
   }
 
   async approvePullRequest(ref: RepositoryItemRef, options?: ApprovePullRequestOptions,
-    cancel?: CancellationSignal): Promise<void> {
+    cancel?: CancellationSignal): Promise<PullRequestDetail> {
     this.approveCalls++;
     if (this.approveError !== undefined) {
       throw this.approveError;
@@ -149,6 +160,47 @@ class FakePullRequestRepository implements PullRequestRepository {
     if (this.approveDeferred !== undefined) {
       await this.approveDeferred.promise;
     }
+    return new PullRequestDetail(ref, '', '', '', false, '', false, '', '', '', '', '');
+  }
+
+  async pullRequestCommits(ref: RepositoryItemRef, options?: PullRequestCommitsOptions,
+    cancel?: CancellationSignal): Promise<PullRequestCommit[]> {
+    return [];
+  }
+
+  async mergePullRequest(ref: RepositoryItemRef, options?: MergePullRequestOptions,
+    cancel?: CancellationSignal): Promise<PullRequestDetail> {
+    throw new ApiError(ApiErrorKind.Unknown, 0, 0, 'unexpected merge request', '', '');
+  }
+
+  async closePullRequest(ref: RepositoryItemRef,
+    cancel?: CancellationSignal): Promise<PullRequestDetail> {
+    throw new ApiError(ApiErrorKind.Unknown, 0, 0, 'unexpected close request', '', '');
+  }
+
+  async addPullRequestRole(ref: RepositoryItemRef, role: CollaborationRole, logins: string[],
+    cancel?: CancellationSignal): Promise<void> {
+    throw new ApiError(ApiErrorKind.Unknown, 0, 0, 'unexpected role request', '', '');
+  }
+
+  async removePullRequestRole(ref: RepositoryItemRef, role: CollaborationRole, logins: string[],
+    cancel?: CancellationSignal): Promise<void> {
+    throw new ApiError(ApiErrorKind.Unknown, 0, 0, 'unexpected role request', '', '');
+  }
+
+  async setPullRequestMergers(ref: RepositoryItemRef, logins: string[],
+    cancel?: CancellationSignal): Promise<void> {
+    throw new ApiError(ApiErrorKind.Unknown, 0, 0, 'unexpected merger request', '', '');
+  }
+
+  async pullRequestPolicy(owner: string, repo: string,
+    cancel?: CancellationSignal): Promise<PullRequestPolicy> {
+    throw new ApiError(ApiErrorKind.Unknown, 0, 0, 'unexpected policy request', '', '');
+  }
+
+  async updatePullRequestPolicy(owner: string, repo: string, update: PullRequestPolicyUpdate,
+    cancel?: CancellationSignal): Promise<PullRequestPolicy> {
+    throw new ApiError(ApiErrorKind.Unknown, 0, 0, 'unexpected policy update', '', '');
   }
 }
 
@@ -164,6 +216,15 @@ function detail(head: string = 'head-a', reviewerStatus: string = 'optional',
     head, 'base-a', 'https://atomgit.com/owner/repo/pulls/42',
     '2026-11-18T09:00:00Z', 'author',
     [new ApprovalReviewer('alice', 'Alice', reviewerStatus)]);
+}
+
+function assigneeApprovedDetail(head: string = 'head-a'): PullRequestDetail {
+  return new PullRequestDetail(REF, 'Pull request', 'Body', 'open', false, '', true,
+    head, 'base-a', 'https://atomgit.com/owner/repo/pulls/42',
+    '2026-11-18T09:00:00Z', 'author',
+    [new ApprovalReviewer('alice', 'Alice', 'optional')], false,
+    MergeGateStatus.NotReported, PullRequestMergeState.notReported(), '', '',
+    [new PullRequestApprover('alice', 'Alice', 'true')]);
 }
 
 function comment(id: string, parentId: string = '', body: string = 'Hello'): CollaborationComment {
@@ -389,6 +450,21 @@ export default function pullRequestDetailStoreTest() {
         expect(store.approvalReadbackHeadSha).assertEqual('head-a');
         expect(callbackCount).assertEqual(1);
         expect(todo.completed).assertFalse();
+      });
+    });
+
+    it('confirms_approval_from_assignee_acceptance', 0, () => {
+      const repository = new FakePullRequestRepository();
+      repository.detailResponses.push(detail('head-a', 'optional'));
+      const store = new PullRequestDetailStore(repository, 'alice');
+      return store.open(REF).then(() => {
+        repository.detailResponses.push(detail('head-a', 'optional'));
+        repository.detailResponses.push(assigneeApprovedDetail('head-a'));
+        return store.approve();
+      }).then((approved: boolean) => {
+        expect(approved).assertTrue();
+        expect(store.approvalState).assertEqual(ApprovalUiState.Confirmed);
+        expect(store.approvalReadbackConfirmed).assertTrue();
       });
     });
 
