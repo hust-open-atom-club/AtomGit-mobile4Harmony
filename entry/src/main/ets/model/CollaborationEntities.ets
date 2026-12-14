@@ -227,6 +227,13 @@ export class PullRequestDetail {
     this.commentCount = commentCount;
     this.testers = testers;
   }
+
+  withCommentCount(value: number): PullRequestDetail {
+    return new PullRequestDetail(this.ref, this.title, this.body, this.state, this.merged,
+      this.mergedAt, this.mergeable, this.headSha, this.baseSha, this.htmlUrl, this.updatedAt,
+      this.author, this.approvalReviewers, this.draft, this.mergeCheck, this.mergeState,
+      this.headRef, this.baseRef, this.assignees, this.mergeMethod, value, this.testers);
+  }
 }
 
 /** One commit in a pull request; `message` keeps the raw commit message. */

@@ -312,13 +312,14 @@ class TodoState {
 const REF: RepositoryItemRef = new RepositoryItemRef('owner', 'repo', 42);
 
 function detail(head: string = 'head-a', reviewerStatus: string = 'optional',
-  title: string = 'Pull request', approverStatus: string = 'pending'): PullRequestDetail {
+  title: string = 'Pull request', approverStatus: string = 'pending',
+  commentCount: number = 0): PullRequestDetail {
   return new PullRequestDetail(REF, title, 'Body', 'open', false, '', true,
     head, 'base-a', 'https://atomgit.com/owner/repo/pulls/42',
     '2026-11-18T09:00:00Z', 'author',
     [new ApprovalReviewer('alice', 'Alice', reviewerStatus)], false,
     MergeGateStatus.Passed, PullRequestMergeState.allPassed(), 'feature', 'main',
-    [new PullRequestApprover('alice', 'Alice', approverStatus)], 'squash');
+    [new PullRequestApprover('alice', 'Alice', approverStatus)], 'squash', commentCount);
 }
 
 function mergedDetail(title: string = 'Pull request'): PullRequestDetail {
@@ -481,9 +482,31 @@ export default function pullRequestDetailStoreTest() {
         expect(store.commentDraft).assertEqual('');
         expect(store.commentSubmissionConfirmed).assertTrue();
         expect(store.comments[0].id).assertEqual('new-comment');
+        expect(store.detail?.commentCount).assertEqual(1);
         expect(callbackCount).assertEqual(1);
         expect(callbackKey).assertEqual('owner/repo#42');
       });
+    });
+
+    it('does_not_double_count_comments_after_concurrent_refresh', 0, async () => {
+      const repository = new FakePullRequestRepository();
+      repository.detailResponses.push(detail('head-a', 'optional', 'Pull request', 'pending', 1));
+      const store = new PullRequestDetailStore(repository, 'alice');
+      await store.open(REF);
+      store.setCommentDraft('Hello');
+      const add = new VoidDeferred();
+      repository.addDeferred = add;
+      const comments = new CommentPageDeferred();
+      repository.commentResponses.push(comments);
+      const sending = store.sendComment();
+      repository.detailResponses.push(detail('head-a', 'optional', 'Pull request', 'pending', 2));
+      await store.refreshDetail();
+      expect(store.detail?.commentCount).assertEqual(2);
+      add.resolve();
+      comments.resolve(new Page<CollaborationComment>([comment('new-comment')],
+        new OffsetPageRequest(1, 20)));
+      expect(await sending).assertTrue();
+      expect(store.detail?.commentCount).assertEqual(2);
     });
 
     it('keeps_draft_and_api_error_when_comment_write_fails', 0, () => {
@@ -1124,8 +1147,13 @@ export default function pullRequestDetailStoreTest() {
       const store = new PullRequestDetailStore(repository, 'alice');
       await store.open(REF);
       repository.policyFailure = new Error('boom');
-      await store.loadPolicy();
+      expect(await store.loadPolicy()).assertFalse();
       expect(store.manageError).assertEqual('请求失败，请稍后重试');
+      expect(store.policy === undefined).assertTrue();
+      repository.policyFailure = undefined;
+      repository.policyResponses.push(new PullRequestPolicy(1, 2, 3));
+      expect(await store.loadPolicy()).assertTrue();
+      expect(store.policy?.requiredReviewers).assertEqual(1);
     });
 
     it('clears_approval_confirmation_when_head_changes_for_non_approver', 0, async () => {
@@ -1192,6 +1220,40 @@ export default function pullRequestDetailStoreTest() {
       repository.detailResponses.push(detail());
       expect(await store.addRole(CollaborationRole.Reviewer, 'bob')).assertTrue();
       expect(callbackKey).assertEqual(REF.key());
+    });
+
+    it('rejects_merge_when_target_branch_changed', 0, async () => {
+      const repository = new FakePullRequestRepository();
+      repository.detailResponses.push(detail());
+      const store = new PullRequestDetailStore(repository, 'alice');
+      await store.open(REF);
+      const retargeted = new PullRequestDetail(REF, 'Pull request', 'Body', 'open', false, '', true,
+        'head-a', 'release', 'https://atomgit.com/owner/repo/pulls/42',
+        '2026-11-18T09:00:00Z', 'author',
+        [new ApprovalReviewer('alice', 'Alice', 'optional')], false,
+        MergeGateStatus.Passed, PullRequestMergeState.allPassed(), 'feature', 'release',
+        [new PullRequestApprover('alice', 'Alice', 'pending')], 'squash');
+      repository.detailResponses.push(retargeted);
+      await store.refreshDetail();
+      expect(await store.merge('head-a', 'squash', 'main')).assertFalse();
+      expect(repository.mergeCalls).assertEqual(0);
+      expect(store.mergeErrorMessage).assertEqual('Merge 目标分支已变更，请重新确认。');
+    });
+
+    it('uses_the_requested_merge_method', 0, async () => {
+      const repository = new FakePullRequestRepository();
+      repository.detailResponses.push(detail());
+      const store = new PullRequestDetailStore(repository, 'alice');
+      await store.open(REF);
+      repository.mergeResponses.push(mergedDetail());
+      expect(await store.merge('head-a', 'merge')).assertTrue();
+      expect(repository.mergeOptions.length).assertEqual(1);
+      expect(repository.mergeOptions[0]?.mergeMethod).assertEqual('merge');
+      repository.detailResponses.push(detail());
+      await store.open(REF);
+      repository.mergeResponses.push(mergedDetail());
+      expect(await store.merge()).assertTrue();
+      expect(repository.mergeOptions[1]?.mergeMethod).assertEqual('squash');
     });
 
     it('refuses_merge_without_an_expected_head', 0, async () => {

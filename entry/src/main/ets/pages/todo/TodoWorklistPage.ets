@@ -13,10 +13,12 @@ import { Dimens, FontSize, Radius } from '../../components/DesignTokens';
 import { EmptyView, ErrorView } from '../../components/StatusViews';
 import { TodoFilterSheet } from '../../components/TodoFilterSheet';
 import { TodoWorkItemRow } from '../../components/TodoWorkItemRow';
+import { PullRequestDetailEntry } from '../../navigation/AppRoute';
 import {
   TodoFilter,
   TodoListItem,
   TodoListKind,
+  TodoRelation,
   todoListTitle,
   todoRowKey
 } from '../../model/TodoWorkbench';
@@ -30,7 +32,8 @@ export struct TodoWorklistPage {
   @Param store: TodoWorklistStore = new EmptyTodoWorklistStore(TodoListKind.Issues);
   @Param session: SessionStore = new EmptySessionStore();
   @Param onBack: () => void = (): void => {};
-  @Param onOpenItem: (item: TodoListItem) => void = (_item: TodoListItem): void => {};
+  @Param onOpenItem: (item: TodoListItem, entry: PullRequestDetailEntry) => void =
+    (_item: TodoListItem, _entry: PullRequestDetailEntry): void => {};
 
   @Local showFilter: boolean = false;
   @Local metrics: DisplayMetrics = DisplayMetrics.instance();
@@ -140,6 +143,20 @@ export struct TodoWorklistPage {
 
   private async selectFilter(filter: TodoFilter): Promise<void> {
     await this.store.selectFilter(filter);
+  }
+
+  private entryFor(item: TodoListItem): PullRequestDetailEntry {
+    if (this.store.filter === TodoFilter.ToReview) {
+      return PullRequestDetailEntry.Files;
+    }
+    if (this.store.filter === TodoFilter.ToApprove) {
+      return PullRequestDetailEntry.Overview;
+    }
+    if (item.relations.indexOf(TodoRelation.ReviewRequested) >= 0
+      && item.relations.indexOf(TodoRelation.ApprovalRequested) < 0) {
+      return PullRequestDetailEntry.Files;
+    }
+    return PullRequestDetailEntry.Overview;
   }
 
   @Builder
@@ -256,7 +273,7 @@ export struct TodoWorklistPage {
               TodoWorkItemRow({
                 item: item,
                 onOpen: (selected: TodoListItem) => {
-                  this.onOpenItem(selected);
+                  this.onOpenItem(selected, this.entryFor(selected));
                 }
               })
               if (index < this.store.items.length - 1) {
