@@ -87,7 +87,7 @@ export default function todoRepositoryTest() {
           expect(item.reviewers[0]).assertEqual('reviewer');
           expect(item.comments).assertEqual(4);
           expect(item.draft).assertTrue();
-          expect(item.reviewState).assertEqual('评审已通过');
+          expect(item.reviewState).assertEqual('Review 已通过');
           expect(item.relations[0]).assertEqual(TodoRelation.ReviewRequested);
           expect(pageUrl(http, 0).indexOf('scope=need_my_review') >= 0).assertTrue();
           return repo.pullRequestItems(PullRequestTodoScope.NeedsApproval,
@@ -115,7 +115,7 @@ export default function todoRepositoryTest() {
       return repo.pullRequestItems(PullRequestTodoScope.NeedsReview, new OffsetPageRequest())
         .then((page: Page<TodoListItem>) => {
           expect(page.items[0].reviewers[0]).assertEqual('reviewer');
-          expect(page.items[0].reviewState).assertEqual('评审已通过');
+          expect(page.items[0].reviewState).assertEqual('Review 已通过');
         });
     });
 

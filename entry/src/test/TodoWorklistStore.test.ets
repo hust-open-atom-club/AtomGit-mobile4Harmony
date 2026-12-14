@@ -146,6 +146,24 @@ class FakeTodoWorkbenchRepository implements TodoWorkbenchRepository {
 
 export default function todoWorklistStoreTest() {
   describe('TodoWorklistStore', () => {
+    it('binds_cached_rows_to_the_current_account', 0, async () => {
+      const data = new FakeTodoWorkbenchRepository();
+      const first = new OffsetPageRequest(1, 10);
+      data.assignedIssueResults.push(page([
+        item(RepositoryItemKind.Issue, 1, TodoRelation.Assigned)
+      ], first));
+      const store = new TodoWorklistStore(data, TodoListKind.Issues);
+      store.initialize('account-a', 'me', []);
+      await store.loadIfNeeded();
+      expect(store.items.length).assertEqual(1);
+      store.bindAccount('account-a', 'me');
+      expect(store.items.length).assertEqual(1);
+      store.bindAccount('account-b', 'other');
+      expect(store.items.length).assertEqual(0);
+      expect(store.state).assertEqual(LoadState.Idle);
+      expect(store.filter).assertEqual(TodoFilter.All);
+    });
+
     it('merges_sources_deduplicates_and_excludes_own_owned_project_items', 0, () => {
       const data = new FakeTodoWorkbenchRepository();
       const assigned = item(RepositoryItemKind.Issue, 1, TodoRelation.Assigned, 'other',

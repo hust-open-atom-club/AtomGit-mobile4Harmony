@@ -9,8 +9,7 @@ import {
   NotificationItem,
   PullRequestDetail,
   PullRequestFile,
-  RepositoryItemRef,
-  WorkItem
+  RepositoryItemRef
 } from '../model/CollaborationEntities';
 import { TodoListItem } from '../model/TodoWorkbench';
 
@@ -77,12 +76,6 @@ export interface ActivityRepository {
     cancel?: CancellationSignal): Promise<Page<ActivityItem>>;
   repositoryActivity(owner: string, repo: string, request: PageRequest,
     cancel?: CancellationSignal): Promise<Page<ActivityItem>>;
-}
-
-export interface TodoRepository {
-  assignedIssues(request: PageRequest, cancel?: CancellationSignal): Promise<Page<WorkItem>>;
-  createdIssues(request: PageRequest, cancel?: CancellationSignal): Promise<Page<WorkItem>>;
-  pullRequests(scope: PullRequestTodoScope, request: PageRequest, cancel?: CancellationSignal): Promise<Page<WorkItem>>;
 }
 
 /** Todo relation reads used by the two GitHub-style worklists. */

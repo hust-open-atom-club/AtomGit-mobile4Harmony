@@ -46,26 +46,6 @@ export class ActivityItem {
   }
 }
 
-/** Lightweight row model for todo and project issue/pull request lists. */
-export class WorkItem {
-  readonly kind: RepositoryItemKind;
-  readonly ref: RepositoryItemRef;
-  readonly title: string;
-  readonly state: string;
-  readonly htmlUrl: string;
-  readonly updatedAt: string;
-
-  constructor(kind: RepositoryItemKind, ref: RepositoryItemRef, title: string, state: string,
-    htmlUrl: string, updatedAt: string) {
-    this.kind = kind;
-    this.ref = ref;
-    this.title = title;
-    this.state = state;
-    this.htmlUrl = htmlUrl;
-    this.updatedAt = updatedAt;
-  }
-}
-
 /** Issue detail; the body and author are required by the processing page. */
 export class IssueDetail {
   readonly ref: RepositoryItemRef;

@@ -45,6 +45,7 @@ export class SessionStore {
   private token: string = '';
   private reposRequest: OffsetPageRequest = new OffsetPageRequest();
   private loadingRepos: boolean = false;
+  private reposTask: Promise<void> | undefined = undefined;
 
   private readonly dataSource: SessionReadRepository;
   private readonly cipher: CredentialStore;
@@ -152,9 +153,25 @@ export class SessionStore {
 
   // 平台可能返回短于 per_page 的非终页，空页才终止
   async loadRepos(): Promise<void> {
-    if (!this.hasMoreRepos || this.loadingRepos) {
+    if (!this.hasMoreRepos) {
       return;
     }
+    if (this.reposTask !== undefined) {
+      await this.reposTask;
+      return;
+    }
+    const task = this.fetchRepos();
+    this.reposTask = task;
+    try {
+      await task;
+    } finally {
+      if (this.reposTask === task) {
+        this.reposTask = undefined;
+      }
+    }
+  }
+
+  private async fetchRepos(): Promise<void> {
     this.loadingRepos = true;
     const request = this.reposRequest;
     try {
