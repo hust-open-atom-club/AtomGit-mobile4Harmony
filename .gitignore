@@ -12,3 +12,6 @@
 /.appanalyzer
 /.hvigor/outputs/build-logs/
 /.cache-sdk
+
+# Python bytecode caches from local E2E drivers
+**/__pycache__/
