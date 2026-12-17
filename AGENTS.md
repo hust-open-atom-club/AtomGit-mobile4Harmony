@@ -23,8 +23,18 @@ the DevEco Studio installation.
 
 ## Language
 
-Everything in this repository is written in English: code, identifiers, comments, resource
-strings, documentation, commit messages, and pull request titles and descriptions.
+The product speaks Chinese: user-facing UI copy (labels, buttons, status text, and error
+messages shown to users) is written in Chinese. Existing screens that still carry English
+copy are migrated when they are next touched; new UI text must be Chinese.
+
+Open-source collaboration stays English: commit messages, pull request titles and
+descriptions, and everything under `docs/` are written in English. Code identifiers are
+English. When adding comments, match the surrounding file's convention.
+
+The pull request action terms `Approve`, `Review`, and `Merge` (and their direct role
+nouns such as `Approver` and `Reviewer`) stay English in UI copy for now, so the
+approval, review, and merge gates stay distinguishable. The entity nouns `Issue` and
+`Pull Request` (including their plural forms) also stay English.
 
 ## Commit Style
 
