@@ -53,7 +53,7 @@ export struct ActivityPage {
   }
 
   private segmentLabels(): string[] {
-    const labels: string[] = ['Mine', 'Projects'];
+    const labels: string[] = ['我的', '项目'];
     return labels;
   }
 
@@ -149,33 +149,36 @@ export struct ActivityPage {
     Column({ space: Dimens.md }) {
       if (this.store.source === ActivitySource.Project && this.store.projects.length > 0) {
         List({ space: Dimens.sm }) {
-          ForEach(this.store.projects, (repo: RepoSummary) => {
-            ListItem() {
-              Text(repo.fullName)
-                .fontSize(FontSize.caption)
-                .fontColor(this.store.selectedProjectKey === this.projectKey(repo)
-                  ? $r('app.color.ag_accent')
-                  : $r('app.color.ag_text_secondary'))
-                .fontWeight(this.store.selectedProjectKey === this.projectKey(repo)
-                  ? FontWeight.Medium : FontWeight.Regular)
-                .maxLines(1)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .padding({ left: Dimens.md, right: Dimens.md, top: 7, bottom: 7 })
-                .borderRadius(Radius.chip)
-                .border({
-                  width: 1,
-                  color: this.store.selectedProjectKey === this.projectKey(repo)
+          Repeat<RepoSummary>(this.store.projects)
+            .each((project: RepeatItem<RepoSummary>) => {
+              ListItem() {
+                Text(project.item.fullName)
+                  .fontSize(FontSize.caption)
+                  .fontColor(this.store.selectedProjectKey === this.projectKey(project.item)
+                    ? $r('app.color.ag_accent')
+                    : $r('app.color.ag_text_secondary'))
+                  .fontWeight(this.store.selectedProjectKey === this.projectKey(project.item)
+                    ? FontWeight.Medium : FontWeight.Regular)
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  .padding({ left: Dimens.md, right: Dimens.md, top: 7, bottom: 7 })
+                  .borderRadius(Radius.chip)
+                  .border({
+                    width: 1,
+                    color: this.store.selectedProjectKey === this.projectKey(project.item)
+                      ? $r('app.color.ag_accent_soft')
+                      : $r('app.color.ag_separator')
+                  })
+                  .backgroundColor(this.store.selectedProjectKey === this.projectKey(project.item)
                     ? $r('app.color.ag_accent_soft')
-                    : $r('app.color.ag_separator')
-                })
-                .backgroundColor(this.store.selectedProjectKey === this.projectKey(repo)
-                  ? $r('app.color.ag_accent_soft')
-                  : Color.Transparent)
-                .onClick(() => {
-                  this.openProject(repo);
-                })
-            }
-          }, (repo: RepoSummary) => repo.owner + '/' + repo.name)
+                    : Color.Transparent)
+                  .onClick(() => {
+                    this.openProject(project.item);
+                  })
+              }
+            })
+            .key((repo: RepoSummary) => this.projectKey(repo))
+            .virtualScroll()
         }
         .listDirection(Axis.Horizontal)
         .scrollBar(BarState.Off)
@@ -186,13 +189,13 @@ export struct ActivityPage {
 
       Row({ space: Dimens.xs }) {
         Text(this.store.lastUpdatedAt.length > 0
-          ? 'Updated ' + this.store.lastUpdatedAt
-          : 'Recent events')
+          ? '更新于 ' + this.store.lastUpdatedAt
+          : '最近动态')
           .fontSize(10)
           .fontColor($r('app.color.ag_text_tertiary'))
         Blank()
         if (this.store.source === ActivitySource.Project && this.store.selectedProject() !== undefined) {
-          Text('Selected project only')
+          Text('仅看当前项目')
             .fontSize(10)
             .fontColor($r('app.color.ag_text_tertiary'))
             .maxLines(1)
@@ -311,7 +314,7 @@ export struct ActivityPage {
             .width(24)
             .height(24)
             .color($r('app.color.ag_accent'))
-          Text('Loading activity')
+          Text('正在加载动态')
             .fontSize(FontSize.body)
             .fontColor($r('app.color.ag_text_secondary'))
         }
@@ -333,7 +336,7 @@ export struct ActivityPage {
     } else if (this.store.source === ActivitySource.Project && !this.store.hasProjects()) {
       ListItem() {
         EmptyView({
-          text: 'No accessible projects',
+          text: '暂无可访问的项目',
           symbol: $r('sys.symbol.folder'),
           viewId: 'activity_no_projects'
         })
@@ -342,8 +345,8 @@ export struct ActivityPage {
       ListItem() {
         EmptyView({
           text: this.store.source === ActivitySource.Personal
-            ? 'No recent activity for this account'
-            : 'No recent activity for this project',
+            ? '当前账号暂无近期动态'
+            : '该项目暂无近期动态',
           symbol: $r('sys.symbol.wave'),
           viewId: 'activity_empty'
         })
@@ -386,7 +389,7 @@ export struct ActivityPage {
               .width(18)
               .height(18)
               .color($r('app.color.ag_accent'))
-            Text('Loading more')
+            Text('正在加载更多')
               .fontSize(FontSize.caption)
               .fontColor($r('app.color.ag_text_tertiary'))
           }
@@ -394,7 +397,7 @@ export struct ActivityPage {
           .justifyContent(FlexAlign.Center)
           .padding(Dimens.md)
         } else if (this.store.hasMore) {
-          Button('Load more')
+          Button('加载更多')
             .fontSize(FontSize.caption)
             .height(34)
             .backgroundColor($r('app.color.ag_accent_soft'))
@@ -404,7 +407,7 @@ export struct ActivityPage {
             })
             .id('activity_load_more')
         } else {
-          Text('You are all caught up')
+          Text('已加载全部动态')
             .fontSize(10)
             .fontColor($r('app.color.ag_text_tertiary'))
             .padding({ top: Dimens.md, bottom: Dimens.xl })
