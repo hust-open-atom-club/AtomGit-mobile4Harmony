@@ -13,9 +13,11 @@ export class RequestSpec {
   readonly useV8: boolean;
   readonly withAuth: boolean;
   readonly retryable: boolean;
+  readonly contentType: string | undefined;
 
   constructor(method: HttpMethod, path: string, query: string[],
-    useV8: boolean, withAuth: boolean, body?: string, retryable: boolean = true) {
+    useV8: boolean, withAuth: boolean, body?: string, retryable: boolean = true,
+    contentType?: string) {
     this.method = method;
     this.path = path;
     this.query = query;
@@ -23,6 +25,7 @@ export class RequestSpec {
     this.withAuth = withAuth;
     this.body = body;
     this.retryable = retryable;
+    this.contentType = contentType;
   }
 }
 
@@ -60,7 +63,7 @@ export function buildHeaders(spec: RequestSpec, token: string | undefined): Reco
   const headers: Record<string, string> = {};
   headers['Accept'] = 'application/json';
   if (spec.body !== undefined) {
-    headers['Content-Type'] = 'application/json';
+    headers['Content-Type'] = spec.contentType === undefined ? 'application/json' : spec.contentType;
   }
   if (isAuthenticatedRequest(spec, token) && token !== undefined) {
     headers['Authorization'] = 'Bearer ' + token;

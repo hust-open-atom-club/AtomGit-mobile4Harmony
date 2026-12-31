@@ -83,6 +83,17 @@ export default function requestSpecTest() {
       expect(h['Accept']).assertEqual('application/json');
     });
 
+    it('uses_explicit_content_type_only_when_given', 0, () => {
+      const json = new RequestSpec(HttpMethod.PUT, '/user', [], false, true, '{"a":1}');
+      expect(buildHeaders(json, 'T')['Content-Type']).assertEqual('application/json');
+      const form = new RequestSpec(HttpMethod.PUT, '/repos/o/r/notifications', [], false, true,
+        'ids=a&ids=b', false, 'application/x-www-form-urlencoded');
+      expect(buildHeaders(form, 'T')['Content-Type']).assertEqual('application/x-www-form-urlencoded');
+      const noBody = new RequestSpec(HttpMethod.GET, '/user', [], false, true, undefined, true,
+        'application/x-www-form-urlencoded');
+      expect(buildHeaders(noBody, 'T')['Content-Type']).assertUndefined();
+    });
+
     it('never_puts_token_in_query_string', 0, () => {
       const url = buildUrl(new RequestSpec(HttpMethod.GET, '/user', [], false, true));
       expect(url.toLowerCase().indexOf('token')).assertEqual(-1);
