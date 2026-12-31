@@ -4,6 +4,7 @@ import pagerTest from './Pager.test';
 import redactTest from './Redact.test';
 import networkPolicyTest from './NetworkPolicy.test';
 import tokenEnvelopeTest from './TokenEnvelope.test';
+import assetSecretStoreTest from './AssetSecretStore.test';
 import jsonTest from './Json.test';
 import apiContractTest from './ApiContract.test';
 import requestSpecTest from './RequestSpec.test';
@@ -33,6 +34,7 @@ export default function testsuite() {
   redactTest();
   networkPolicyTest();
   tokenEnvelopeTest();
+  assetSecretStoreTest();
   jsonTest();
   apiContractTest();
   requestSpecTest();
