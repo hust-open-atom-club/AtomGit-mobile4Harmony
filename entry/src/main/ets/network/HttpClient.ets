@@ -92,6 +92,23 @@ export interface TokenSource {
   currentToken(): string | undefined;
 }
 
+export interface UnauthorizedListener {
+  // token 是触发本次 401 的请求实际使用的凭据，便于忽略换 token 后迟到的旧 401
+  onUnauthorized(token: string, endpoint: string): void;
+}
+
+export function shouldInvalidateSession(authenticated: boolean, kind: ApiErrorKind): boolean {
+  return authenticated && kind === ApiErrorKind.Unauthorized;
+}
+
+export function bearerTokenFromHeader(headers: Record<string, string>): string {
+  const value = headers['Authorization'];
+  if (value === undefined || !value.startsWith('Bearer ')) {
+    return '';
+  }
+  return value.substring('Bearer '.length);
+}
+
 export function isRedirectBlockedError(err: Object): boolean {
   if (err instanceof ApiError) {
     return false;
@@ -127,6 +144,7 @@ export function buildRequestOptions(method: HttpMethod, body: string | undefined
 export class HttpClient implements HttpPort {
   private readonly config: HttpConfig;
   private tokenSource: TokenSource | undefined;
+  private unauthorizedListener: UnauthorizedListener | undefined;
 
   constructor(config: HttpConfig) {
     this.config = config;
@@ -134,6 +152,23 @@ export class HttpClient implements HttpPort {
 
   setTokenSource(src: TokenSource | undefined): void {
     this.tokenSource = src;
+  }
+
+  setUnauthorizedListener(listener: UnauthorizedListener | undefined): void {
+    this.unauthorizedListener = listener;
+  }
+
+  private notifyUnauthorized(token: string, endpoint: string): void {
+    const listener = this.unauthorizedListener;
+    if (listener === undefined) {
+      return;
+    }
+    try {
+      listener.onUnauthorized(token, endpoint);
+    } catch (err) {
+      hilog.error(DOMAIN, 'AtomGit', 'unauthorized listener failed: %{public}s',
+        err instanceof Error ? err.message : String(err));
+    }
   }
 
   async request(spec: RequestSpec, cancel?: CancellationSignal): Promise<HttpResult> {
@@ -194,7 +229,11 @@ export class HttpClient implements HttpPort {
       }
       if (status < 200 || status >= 300) {
         const retryAfter = readHeader(resp.header, 'retry-after');
-        throw apiErrorFromResponse(status, bodyText, retryAfter, url);
+        const err = apiErrorFromResponse(status, bodyText, retryAfter, url);
+        if (shouldInvalidateSession(authenticated, err.kind)) {
+          this.notifyUnauthorized(bearerTokenFromHeader(headers), redactUrl(url));
+        }
+        throw err;
       }
       const truncated = bodyText.length >= this.config.maxBytes;
       return new HttpResult(bodyText, status, readHeader(resp.header, 'retry-after'), truncated);
