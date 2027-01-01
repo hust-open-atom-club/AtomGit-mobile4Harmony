@@ -4,6 +4,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { HttpClient, defaultConfig } from '../network/HttpClient';
 import { ActivityApiRepository } from '../repository/ActivityRepository';
 import { IssueApiRepository } from '../repository/IssueRepository';
+import { NotificationApiRepository } from '../repository/NotificationRepository';
 import { PullRequestApiRepository } from '../repository/PullRequestRepository';
 import { TodoApiRepository } from '../repository/TodoRepository';
 import { PullRequestFilesOptions } from '../repository/Ports';
@@ -18,6 +19,7 @@ import { ActivityStore } from '../viewmodel/ActivityStore';
 import { IssueDetailStore } from '../viewmodel/IssueDetailStore';
 import { PullRequestDetailStore } from '../viewmodel/PullRequestDetailStore';
 import { TodoWorklistStore } from '../viewmodel/TodoWorklistStore';
+import { NotificationStore } from '../viewmodel/NotificationStore';
 import { SessionStore } from '../viewmodel/SessionStore';
 import { RepoBrowseStore } from '../viewmodel/RepoBrowseStore';
 import { RefreshCoordinator, RefreshDomain, RefreshEvent } from './RefreshCoordinator';
@@ -44,6 +46,8 @@ export class AppContainer {
   readonly todoIssues: TodoWorklistStore;
   /** Pull Requests workbench state for the authenticated user. */
   readonly todoPullRequests: TodoWorklistStore;
+  readonly notificationRepository: NotificationApiRepository;
+  readonly notification: NotificationStore;
   /** Shared in-process invalidation channel for feature stores. */
   readonly refresh: RefreshCoordinator;
   /** Existing data source for session and repository browsing. */
@@ -68,6 +72,8 @@ export class AppContainer {
     this.todoRepository = new TodoApiRepository(this.http);
     this.todoIssues = new TodoWorklistStore(this.todoRepository, TodoListKind.Issues);
     this.todoPullRequests = new TodoWorklistStore(this.todoRepository, TodoListKind.PullRequests);
+    this.notificationRepository = new NotificationApiRepository(this.http);
+    this.notification = new NotificationStore(this.notificationRepository);
     this.issueDetail = new IssueDetailStore(this.issueRepository, (ref: RepositoryItemRef) => {
       this.publishCollaborationRefresh(RefreshDomain.Issue, ref);
     });

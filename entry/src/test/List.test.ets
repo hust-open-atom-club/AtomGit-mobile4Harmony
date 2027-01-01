@@ -25,6 +25,8 @@ import todoRepositoryTest from './TodoRepository.test';
 import refreshCoordinatorTest from './RefreshCoordinator.test';
 import todoWorkbenchTest from './TodoWorkbench.test';
 import todoWorklistStoreTest from './TodoWorklistStore.test';
+import notificationRepositoryTest from './NotificationRepository.test';
+import notificationStoreTest from './NotificationStore.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -54,4 +56,6 @@ export default function testsuite() {
   refreshCoordinatorTest();
   todoWorkbenchTest();
   todoWorklistStoreTest();
+  notificationRepositoryTest();
+  notificationStoreTest();
 }
